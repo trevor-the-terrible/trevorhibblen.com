@@ -10,10 +10,11 @@ pdm dev
 ```
 
 ## Title font
-`site/fonts/title.woff2` is [Inter](https://github.com/rsms/inter) pinned to weight 400 and subset to the characters in the `<h1>`. After changing that text, regenerate it from `Inter-VariableFont_opsz,wght.ttf` (requires `pip install fonttools brotli`):
+`site/fonts/title.woff2` is [Inter](https://github.com/rsms/inter) pinned to weight 400 and subset to the characters in the `<h1>` (keeping `kern` and the `opsz` axis, dropping unused layout features and alternate glyphs). After changing that text, regenerate it from `ae717c1:public/fonts/Inter-VariableFont_opsz,wght.ttf` (requires `fonttools` and `brotli`):
 ```sh
-fonttools varLib.instancer Inter-VariableFont_opsz,wght.ttf wght=400 -o inter-400.ttf
-pyftsubset inter-400.ttf --text='<all h1 text>' --layout-features='*' --flavor=woff2 --output-file=site/fonts/title.woff2
+git show ae717c1:public/fonts/Inter-VariableFont_opsz,wght.ttf > /tmp/inter.ttf
+fonttools varLib.instancer /tmp/inter.ttf wght=400 -o /tmp/inter-400.ttf
+pyftsubset /tmp/inter-400.ttf --text='<all h1 text>' --layout-features='kern' --no-hinting --name-IDs='1,2,4,6' --drop-tables+=DSIG --flavor=woff2 --output-file=site/fonts/title.woff2
 ```
 
 ## Backgrounds
