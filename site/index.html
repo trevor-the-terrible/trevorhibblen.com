@@ -46,10 +46,9 @@
 
       .background-layer {
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0 0 auto;
         z-index: -1;
-        width: 100vw;
+        height: 100vh;
         height: 100lvh;
         overflow: hidden;
         pointer-events: none;
@@ -57,34 +56,27 @@
 
       .background {
         position: absolute;
-        max-width: 100%;
-        transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      /* 128px center of the original 480px animation at half resolution, so blur and scale are doubled. */
+      /* Pre-blurred 104x64 center of light.gif (480x480) scaled 25x = 2600x1600px. */
       .background.light {
         display: block;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100lvh;
-        object-fit: none;
-        filter: blur(4px);
-        scale: 50;
+        top: 50%;
+        left: 50%;
+        width: max(2600px, 100%, 162.5vh);
+        width: max(2600px, 100%, 162.5lvh);
+        aspect-ratio: 13 / 8;
+        translate: -50% -50%;
       }
 
-      /*
-       * 64x48 crop at (72, 88) of the original 220px animation. The box and transform-origin
-       * place the crop where it sat when the full image was stretched over the viewport.
-       */
+      /* 28x22 lossless crop at (90, 100) padded back to the original 220x220 canvas. */
       .background.dark {
         display: none;
-        left: calc(100vw * 72 / 220);
-        top: calc(100lvh * 88 / 220);
-        width: calc(100vw * 64 / 220);
-        height: calc(100lvh * 48 / 220);
-        transform-origin: calc(100vw * 38 / 220) calc(100lvh * 22 / 220);
+        inset: 0;
+        width: 100%;
+        height: 100%;
         filter: blur(8px);
+        transform: translateZ(0);
         scale: 55;
         translate: 600px -150px;
       }
@@ -260,8 +252,11 @@
   <body>
     <div id="container">
       <div class="background-layer" aria-hidden="true">
-        <img class="background light" src="light.avif" alt="" />
-        <img class="background dark" src="dark.webp" alt="" />
+        <canvas class="background light" width="32" height="16"></canvas>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="dark.webp" />
+          <img class="background dark" src="data:image/gif;base64,R0lGODlhAQABAPAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="" />
+        </picture>
       </div>
 
       <main>
@@ -289,6 +284,45 @@
       document.fonts.load("1rem Title").finally(() => {
         document.querySelector("main").classList.add("ready");
       });
+
+      const lightCanvas = document.querySelector(".background.light");
+      const lightCtx = lightCanvas.getContext("2d");
+      const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+      let sheet;
+      let rafId = 0;
+      let start;
+      let lastFrame = -1;
+
+      const drawLight = (now) => {
+        if (start == null) start = now;
+        const frame = Math.floor(((now - start) * 15) / 1000) % 193;
+        if (frame !== lastFrame) {
+          lastFrame = frame;
+          lightCtx.drawImage(sheet, (frame % 14) * 32, Math.floor(frame / 14) * 16, 32, 16, 0, 0, 32, 16);
+        }
+        rafId = requestAnimationFrame(drawLight);
+      };
+
+      const syncLight = () => {
+        if (darkMQ.matches || document.hidden) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          return;
+        }
+        if (!sheet) {
+          sheet = new Image();
+          sheet.onload = syncLight;
+          sheet.src = "light.avif";
+          return;
+        }
+        if (sheet.complete && sheet.naturalWidth && !rafId) {
+          rafId = requestAnimationFrame(drawLight);
+        }
+      };
+
+      darkMQ.addEventListener("change", syncLight);
+      document.addEventListener("visibilitychange", syncLight);
+      syncLight();
     </script>
   </body>
 </html>
