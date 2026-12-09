@@ -26,7 +26,7 @@ git show 05a2325:site/light.gif | ffmpeg -y -i pipe:0 -vf "format=gbrp,gblur=sig
 avifenc -q 43 -s 0 -y 444 --cicp 1/13/1 -r full /tmp/light-sheet.png site/light.avif
 git show 05a2325:site/dark.gif | ffmpeg -y -i pipe:0 -vf "crop=28:22:90:100,format=rgba,pad=220:220:90:100:color=black@0" -fps_mode passthrough -c:v libwebp_anim -lossless 1 -compression_level 6 -loop 0 site/dark.webp
 ```
-The light sprite sheet (`14x14` grid of `32x16` tiles for 193 frames) renders on a `<canvas>` at exact 25x up to `2600x1600` CSS px (uniformly zooming past that; without JavaScript, light mode falls back to the solid `body` background color). Its dimensions and the `.background.light` / `.background.dark` rules in `site/index.html` are tied together; change them together.
+The light sprite sheet (`14x14` grid of `32x16` tiles for 193 frames) renders on a `<canvas>` at exact 25x up to `2600x1600` CSS px (uniformly zooming past that; without JavaScript, light mode falls back to the solid `body` background color). Its dimensions, the `?v=` cache-busting query string, and the `.background.light` / `.background.dark` rules in `site/index.html` are tied together; change them together.
 
 ## Deploy
 Pushing to `main` runs `.github/workflows/default-release.yml`, which syncs `site/` to S3 and invalidates the CloudFront cache.
@@ -40,6 +40,6 @@ Required secrets
 
 Manual deploy with the same variables exported:
 ```sh
-aws s3 sync site "s3://$SITE_BUCKET"
+aws s3 sync site "s3://$SITE_BUCKET" --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate"
 aws cloudfront create-invalidation --distribution-id "$SITE_CLOUDFRONT_DISTRIBUTION_ID" --paths "/*"
 ```

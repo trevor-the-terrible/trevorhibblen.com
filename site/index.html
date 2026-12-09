@@ -237,7 +237,7 @@
     <div class="background-layer" aria-hidden="true">
       <canvas class="background light" width="32" height="16"></canvas>
       <img class="background dark" alt="" />
-      <noscript><img class="background dark ready" src="dark.webp" alt="" /></noscript>
+      <noscript><img class="background dark ready" src="dark.webp?v=2" alt="" /></noscript>
     </div>
 
     <main>
@@ -290,7 +290,7 @@
             darkImg.onload = () => {
               darkImg.decode().catch(() => {}).finally(() => darkImg.classList.add("ready"));
             };
-            darkImg.src = "dark.webp";
+            darkImg.src = "dark.webp?v=2";
           }
           return;
         }
@@ -304,7 +304,7 @@
           sheet.decoding = "async";
           sheet.fetchPriority = "low";
           sheet.onload = syncBg;
-          sheet.src = "light.avif";
+          sheet.src = "light.avif?v=2";
           return;
         }
         if (sheet.complete && sheet.naturalWidth && !rafId) {
