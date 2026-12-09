@@ -16,6 +16,7 @@ git show ae717c1:public/fonts/Inter-VariableFont_opsz,wght.ttf > /tmp/inter.ttf
 fonttools varLib.instancer /tmp/inter.ttf wght=400 -o /tmp/inter-400.ttf
 pyftsubset /tmp/inter-400.ttf --text='<all h1 text>' --layout-features='kern' --no-hinting --name-IDs='1,2,4,6' --drop-tables+=DSIG --flavor=woff2 --output-file=site/fonts/title.woff2
 ```
+Optional further size cut (~1.6 KB smaller, slightly tighter tracking on the 14px tagline/tooltip): also pin `opsz=32` in the `varLib.instancer` step (`wght=400 opsz=32`).
 
 ## Backgrounds
 The page only ever shows a small, heavily blurred region of each background animation, so `site/` keeps just that region at original source speed (15 fps light, 10 fps dark). The sources are `site/light.gif` and `site/dark.gif` in commit `05a2325` (same blobs as `3d56bf4`). Regenerate with `ffmpeg` (built with `libwebp`) and `avifenc`:
