@@ -10,6 +10,15 @@ pdm dev
 ```
 For port 3000, run `pdm run livereload site -p 3000`. Serve the entire `site/` directory: `bun site/index.html` returns the HTML fallback for the dynamically loaded background images, leaving the background blank.
 
+## Size budget
+Run `python3 tests/site-budget.py` to check that every file in `site/` totals less than 70,000 bytes before HTTP compression. Deployment runs this check before uploading. This counts both theme images and the archived dark animation, even though a fresh page only loads its current theme.
+
+Sk-Modernist Regular is stored as WOFF2 with its complete character set and original metrics. Regenerate it from the original font in Git with FontTools (conversion only; no runtime dependency):
+```sh
+git show 20e5b19:site/Sk-Modernist-Regular.otf > /tmp/Sk-Modernist-Regular.otf
+uv run --no-project --with 'fonttools[woff]' fonttools ttLib.woff2 compress /tmp/Sk-Modernist-Regular.otf -o site/Sk-Modernist-Regular.woff2
+```
+
 ## Backgrounds
 The page only ever shows a small, heavily blurred region of each background animation, so `site/` keeps just that region at original source speed (15 fps light, 10 fps dark). The sources are `site/light.gif` and `site/dark.gif` in commit `05a2325` (same blobs as `3d56bf4`). Regenerate with `ffmpeg` (built with `libwebp`) and `avifenc`:
 ```sh

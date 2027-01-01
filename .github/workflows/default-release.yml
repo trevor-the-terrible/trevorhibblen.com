@@ -19,6 +19,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
+      - name: Check site size
+        run: python3 tests/site-budget.py
+
       - name: Upload to S3
         run: |
           aws s3 sync site "s3://$SITE_BUCKET" --exclude "*.DS_Store" --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate"
