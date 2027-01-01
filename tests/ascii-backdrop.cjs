@@ -60,7 +60,8 @@ const { chromium } = require('playwright');
             glyphs: [...window.renderedGlyphs],
             painted: pixels.some((v, i) => i % 4 === 3 && v > 0),
             foreground: document.querySelectorAll('svg, img').length,
-            fontLoaded: [...document.fonts].some(font => font.family === 'Sk-Modernist' && font.status === 'loaded'),
+            fontLoaded: [...document.fonts].some(font => font.family === 'Space Grotesk' && font.status === 'loaded'),
+            introLines: document.querySelector('p').offsetHeight / parseFloat(getComputedStyle(document.querySelector('p')).lineHeight),
             heading: document.querySelector('h1').textContent,
             introduction: [...document.querySelectorAll('p span')].map(span => span.textContent),
             aligned: [...document.querySelectorAll('p')].every(p => document.querySelector('h1').getBoundingClientRect().left === p.getBoundingClientRect().left) && getComputedStyle(document.querySelector('main')).textAlign === 'left',
@@ -72,7 +73,8 @@ const { chromium } = require('playwright');
         assert(state.painted, 'characters are visible');
         assert(state.glyphs.every(glyph => /^[ .,:;=+*%{}]$/.test(glyph)), 'only common JavaScript punctuation');
         assert.equal(state.foreground, 0, 'no old images or SVGs');
-        assert(state.fontLoaded, 'Sk-Modernist loads from the bundled font');
+        assert(state.fontLoaded, 'Space Grotesk loads from the bundled font');
+        assert.equal(Math.round(state.introLines), viewport.width === 390 ? 2 : 1, 'intro fits the intended desktop and phone lines');
         assert.equal(state.heading, 'howdy.');
         assert.deepEqual(state.introduction, ["i'm trevor.", 'this is where i park my name.']);
         assert(state.aligned, 'greeting and introduction share a left edge');
@@ -84,7 +86,9 @@ const { chromium } = require('playwright');
         await page.mouse.move(viewport.width * 0.8, viewport.height / 2, { steps: 12 });
         await page.waitForFunction(() => window.glyphDisplacement > 1);
         assert(await page.evaluate(() => [...window.renderedGlyphs].every(glyph => /^[ .,:;=+*%{}]$/.test(glyph))), 'interaction keeps the punctuation palette');
-        await page.screenshot({ path: `/tmp/ascii-backdrop-${colorScheme}-${viewport.width}.png` });
+        await page.screenshot({
+          path: `/tmp/ascii-backdrop-${colorScheme}-${viewport.width}.png`, animations: 'disabled', scale: 'css',
+        });
         for (const nextTheme of [colorScheme === 'light' ? 'dark' : 'light', colorScheme]) {
           await page.emulateMedia({ colorScheme: nextTheme });
           await page.waitForFunction(() => rafId !== 0, null, { timeout: 3000 });

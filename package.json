@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "bun site/index.html"
+  }
+}

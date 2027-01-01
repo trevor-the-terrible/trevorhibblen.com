@@ -2,21 +2,18 @@
 
 A single static page. Everything served lives in `site/`; there is no build step.
 
-## Run local
-Requires [PDM](https://pdm-project.org/). `pdm dev` serves `site/` on http://localhost:4321 and reloads the browser when a file in `site/` changes.
-```sh
-pdm install
-pdm dev
-```
-For port 3000, run `pdm run livereload site -p 3000`. Serve the entire `site/` directory: `bun site/index.html` returns the HTML fallback for the dynamically loaded background images, leaving the background blank.
+## Run locally
+With Bun installed, run `bun run dev` from the repository root and open http://localhost:3000. The browser refreshes when you save changes. No package installation is needed.
+
+To use [PDM](https://pdm-project.org/) instead, run `pdm install` once, then `pdm dev` for http://localhost:4321.
 
 ## Size budget
 Run `python3 tests/site-budget.py` to check that every file in `site/` totals less than 70,000 bytes before HTTP compression. Deployment runs this check before uploading. This counts the light animation, font, and procedural dark renderer; dark mode needs no image or video download.
 
-Sk-Modernist Regular is stored as WOFF2 with its complete character set and original metrics. Regenerate it from the original font in Git with FontTools (conversion only; no runtime dependency):
+Space Grotesk is bundled as a variable WOFF2 with Latin characters, punctuation and combining marks. The [font license](site/SpaceGrotesk-OFL.txt) ships alongside it. Regenerate the subset with FontTools from the pinned upstream source:
 ```sh
-git show 20e5b19:site/Sk-Modernist-Regular.otf > /tmp/Sk-Modernist-Regular.otf
-uv run --no-project --with 'fonttools[woff]' fonttools ttLib.woff2 compress /tmp/Sk-Modernist-Regular.otf -o site/Sk-Modernist-Regular.woff2
+curl -fsSL 'https://raw.githubusercontent.com/floriankarsten/space-grotesk/03507d024a01282884232081fc6011c09ff4e849/fonts/ttf/SpaceGrotesk%5Bwght%5D.ttf' -o /tmp/SpaceGrotesk.ttf
+uv run --no-project --with 'fonttools[woff]' fonttools subset /tmp/SpaceGrotesk.ttf --unicodes='U+0000-024F,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122' --flavor=woff2 --output-file=site/SpaceGrotesk-Latin.woff2
 ```
 
 ## Backgrounds
@@ -25,11 +22,15 @@ Light mode samples a blurred region of the original animation at 15 fps. Its sou
 git show 05a2325:site/light.gif | ffmpeg -y -i pipe:0 -vf "format=gbrp,gblur=sigma=8:steps=6,crop=104:64,scale=32:16:flags=lanczos,tpad=stop=3:stop_mode=clone,tile=14x14,format=rgb24" -frames:v 1 /tmp/light-sheet.png
 avifenc -q 43 -s 0 -y 444 --cicp 1/13/1 -r full /tmp/light-sheet.png site/light.avif
 ```
-The light-mode ASCII study renders this source animation as colored JavaScript punctuation (`. , : ; = + * % { }`) on a 9x14px monospace grid. Character density follows luminance, adjacent glyphs crossfade, and source frames interpolate at 35% playback speed. The full source frame stretches to fill the viewport; there is no image layer underneath the characters. The centered text block uses the bundled Sk-Modernist Regular font, with the heading and introduction aligned to the left. The heading stays 8/3 the introduction’s font size as the block scales with the viewport, with a quieter desktop footprint and natural wrapping on phones. A small heading indent aligns the visible edges of the initial “h” and “i”. The entire greeting links to Trevor’s LinkedIn profile in a new tab, with a visible keyboard focus outline. The two introduction phrases share a line and wrap naturally on narrow screens. A feathered background-color wash softens the ASCII behind the text in light mode. “howdy.”, “i'm trevor.”, and “this is where i park my name.” fade in sequentially, each over 900ms, starting at 0ms, 950ms, and 1900ms respectively; reduced motion shows all three immediately. In light mode, mouse movement pulls nearby glyphs in its direction and increases their density and contrast; the wake decays after movement stops. Crossing strokes blend their displacement directions instead of replacing them abruptly, and intensity uses the strongest stroke rather than adding strokes together. Touch-only devices retain the ambient animation, and reduced motion disables the interaction.
+The light-mode ASCII study renders this source animation as colored JavaScript punctuation (`. , : ; = + * % { }`) on a 9x14px monospace grid. Character density follows luminance, adjacent glyphs crossfade, and source frames interpolate at 35% playback speed. The full source frame stretches to fill the viewport; there is no image layer underneath the characters.
+
+The centered greeting uses Space Grotesk at weight 525 for the heading and 400 for the introduction. They share a left edge and nearly the same width. At 440px and below, each introductory sentence gets its own line. Both themes soften the backdrop behind the text. The entire greeting links to Trevor’s LinkedIn profile in a new tab and has a visible keyboard focus outline. “howdy.”, “i'm trevor.”, and “this is where i park my name.” fade in sequentially, each over 900ms, starting at 0ms, 950ms, and 1900ms respectively; reduced motion shows all three immediately.
+
+In light mode, mouse movement pulls nearby glyphs in its direction and increases their density and contrast; the wake decays after movement stops. Crossing strokes blend their displacement directions instead of replacing them abruptly, and intensity uses the strongest stroke rather than adding strokes together. Touch-only devices retain the ambient animation, and reduced motion disables the interaction.
 
 Dark mode renders an ASCII starfield on the existing canvas. Stars enter from all four edges and recede toward the center at different speeds. The median star covers about 1% of its remaining distance each second, matching the supplied pixel-galaxy clip. Faster stars fade and reappear at the edges more often to keep the field evenly populated. Occasional upright and diagonal sparkles have bright cores and colored halos. Dark mode ignores the pointer and draws up to 1,000 stars at 30 fps without loading a video or sprite sheet.
 
-Reduced motion renders a static frame and disables interaction; hidden tabs stop rendering. Without JavaScript, the page retains its solid theme color. A missing light source also retains its theme color; the dark galaxy works independently of that image. Everything runs in `site/index.html`, with no runtime dependencies or external fonts.
+Reduced motion renders a static frame and disables interaction. Hidden tabs stop rendering. Without JavaScript, the page retains its solid theme color. A missing light source also retains its theme color. The dark galaxy works independently of that image. The renderer runs in `site/index.html` with no runtime dependencies or external fonts.
 
 ## Check the ASCII backdrop
 With Playwright available to Node and Chromium installed, run `node tests/ascii-backdrop.cjs`. Set `NODE_PATH` to an existing Playwright installation's `node_modules` if needed, and `CHROMIUM_PATH` if Chromium is not at `/usr/bin/chromium`. The check covers the punctuation-only renderer, both themes, desktop/phone sizes, animation, galaxy edge entry, sustained spread, sparkle flashes, and pointer independence, light-mode mouse displacement, settling, and repeated intersecting circles, reduced motion, first and repeated live theme changes without refreshing, missing images, greeting alignment, and bundled font loading. Screenshots are written to `/tmp/ascii-backdrop-*.png`.
