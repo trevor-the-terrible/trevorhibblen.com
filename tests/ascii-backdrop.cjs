@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
           return {
             glyphs: [...window.renderedGlyphs],
             painted: pixels.some((v, i) => i % 4 === 3 && v > 0),
-            foreground: document.querySelectorAll('svg, a, img').length,
+            foreground: document.querySelectorAll('svg, img').length,
             fontLoaded: [...document.fonts].some(font => font.family === 'Sk-Modernist' && font.status === 'loaded'),
             heading: document.querySelector('h1').textContent,
             introduction: [...document.querySelectorAll('p span')].map(span => span.textContent),
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
         });
         assert(state.painted, 'characters are visible');
         assert(state.glyphs.every(glyph => /^[ .,:;=+*%{}]$/.test(glyph)), 'only common JavaScript punctuation');
-        assert.equal(state.foreground, 0, 'no old images, links, or SVGs');
+        assert.equal(state.foreground, 0, 'no old images or SVGs');
         assert(state.fontLoaded, 'Sk-Modernist loads from the bundled font');
         assert.equal(state.heading, 'howdy.');
         assert.deepEqual(state.introduction, ["i'm trevor.", 'this is where i park my name.']);
@@ -73,6 +73,14 @@ const { chromium } = require('playwright');
         await page.waitForFunction(() => window.glyphDisplacement > 1);
         assert(await page.evaluate(() => [...window.renderedGlyphs].every(glyph => /^[ .,:;=+*%{}]$/.test(glyph))), 'interaction keeps the punctuation palette');
         await page.screenshot({ path: `/tmp/ascii-backdrop-${colorScheme}-${viewport.width}.png` });
+        for (const nextTheme of [colorScheme === 'light' ? 'dark' : 'light', colorScheme]) {
+          await page.emulateMedia({ colorScheme: nextTheme });
+          await page.waitForFunction(() => sources[Number(darkMQ.matches)].image?.naturalWidth, null, { timeout: 3000 });
+          const frame = await page.locator('canvas').evaluate(canvas => canvas.toDataURL());
+          await page.waitForFunction(previous => document.querySelector('canvas').toDataURL() !== previous, frame, { timeout: 3000 });
+          assert.deepEqual(errors, [], 'theme switching never draws an unloaded image');
+        }
+        console.log(`${colorScheme} ${viewport.width}px: first and repeat theme switches keep animating: pass`);
         console.log(`${colorScheme} ${viewport.width}px: punctuation only, animation, mouse reaction, high DPI, no overflow: pass`);
       }
     }
@@ -117,6 +125,22 @@ const { chromium } = require('playwright');
     assert.deepEqual(errors, [], 'no JavaScript errors, including a missing source image');
     assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor), 'rgb(240, 235, 246)', 'missing image retains theme fallback');
     console.log('Reduced motion, live theme switch, missing-image fallback: pass');
+    const profile = 'https://www.linkedin.com/in/trevor-hibblen-53b9b3a';
+    await page.context().route(profile, route => route.fulfill({ body: 'LinkedIn destination' }));
+    for (const selector of ['h1', 'p span:first-child', 'p span:last-child']) {
+      const [popup] = await Promise.all([page.waitForEvent('popup'), page.locator(selector).click()]);
+      await popup.waitForLoadState();
+      assert.equal(popup.url(), profile, 'each text segment opens the LinkedIn profile');
+      await popup.close();
+    }
+    await page.reload();
+    await page.keyboard.press('Tab');
+    assert(await page.locator('.greeting').evaluate(link => link === document.activeElement && getComputedStyle(link).outlineStyle !== 'none'), 'link has visible keyboard focus');
+    const [popup] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
+    await popup.waitForLoadState();
+    assert.equal(popup.url(), profile, 'keyboard activation opens LinkedIn');
+    await popup.close();
+    console.log('All greeting text links to LinkedIn; keyboard focus and activation: pass');
   } finally {
     await browser.close();
   }

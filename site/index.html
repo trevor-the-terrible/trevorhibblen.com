@@ -45,7 +45,16 @@
         position: relative;
         isolation: isolate;
         display: grid;
-        gap: 1.25rem;
+        gap: 0.8333em;
+        font-size: min(3.075vw, 5.175dvh);
+        color: inherit;
+        text-decoration: none;
+        pointer-events: auto;
+      }
+
+      .greeting:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 12px;
       }
 
       .greeting::before {
@@ -56,20 +65,22 @@
         border-radius: 2rem;
         background: rgb(240 235 246 / 68%);
         filter: blur(24px);
+        pointer-events: none;
       }
 
       h1, p { margin: 0; }
 
       h1 {
-        font-size: clamp(2rem, 5.33vw, 4rem);
+        font-size: 2.6667em;
         font-weight: 400;
+        text-indent: -0.04em; /* Align the h's ink with the introduction's i. */
         line-height: 1.1;
         animation: arrive 900ms ease-out both;
       }
 
       p {
         max-width: 48ch;
-        font-size: clamp(1.167rem, 2vw, 1.5rem);
+        font-size: 1em;
         line-height: 1.7;
       }
 
@@ -78,6 +89,11 @@
       }
 
       p span + span { animation-delay: 1900ms; }
+
+      @media (max-width: 600px) {
+        main { padding: 1rem; }
+        .greeting { font-size: min(7.5vw, 5.175dvh); }
+      }
 
       @keyframes arrive {
         from { opacity: 0; }
@@ -98,10 +114,10 @@
   <body>
     <canvas aria-hidden="true"></canvas>
     <main>
-      <div class="greeting">
+      <a class="greeting" href="https://www.linkedin.com/in/trevor-hibblen-53b9b3a" target="_blank" rel="noopener" title="Trevor on LinkedIn">
         <h1>howdy.</h1>
         <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
-      </div>
+      </a>
     </main>
     <script>
       const canvas = document.querySelector("canvas");
@@ -137,6 +153,13 @@
       const draw = (now) => {
         rafId = 0;
         if (document.hidden) return;
+        const dark = darkMQ.matches;
+        const source = sources[Number(dark)];
+        // A frame can see the new theme before its change handler loads the image.
+        if (!source.image?.complete || !source.image.naturalWidth) {
+          sync();
+          return;
+        }
         if (now - lastDraw >= 1000 / 30) {
           const elapsed = Number.isFinite(lastDraw) ? now - lastDraw : 0;
           lastDraw = now;
@@ -153,8 +176,6 @@
             pointer.followX += dx;
             pointer.followY += dy;
           }
-          const dark = darkMQ.matches;
-          const source = sources[Number(dark)];
           // Slow the source and interpolate its frames so symbols form moving color fields.
           const position = motionMQ.matches ? 0 : ((now - start) * source.fps * 0.35 / 1000) % source.frames;
           const frame = Math.floor(position);
