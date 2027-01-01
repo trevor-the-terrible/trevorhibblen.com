@@ -10,9 +10,19 @@ const { chromium } = require('playwright');
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
       window.renderedGlyphs = new Set();
+      window.glyphDisplacement = 0;
+      const clearRect = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+        if (this.canvas.isConnected) window.glyphDisplacement = 0;
+        return clearRect.apply(this, args);
+      };
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
         window.renderedGlyphs.add(text);
+        const [x, y] = args;
+        const offsetX = Math.abs(x - (Math.round((x - 4.5) / 9) * 9 + 4.5));
+        const offsetY = Math.abs(y - (Math.round((y - 7) / 14) * 14 + 7));
+        window.glyphDisplacement = Math.max(window.glyphDisplacement, offsetX + offsetY);
         return fillText.call(this, text, ...args);
       };
     });
@@ -46,13 +56,21 @@ const { chromium } = require('playwright');
         assert.equal(state.width, viewport.width * 2, 'crisp high-DPI canvas');
         await page.waitForTimeout(300);
         assert(await page.locator('canvas').evaluate(canvas => canvas.toDataURL()) !== state.before, 'ASCII backdrop animates');
+        await page.mouse.move(25, viewport.height / 2);
+        await page.mouse.move(viewport.width * 0.8, viewport.height / 2, { steps: 12 });
+        await page.waitForFunction(() => window.glyphDisplacement > 1);
+        assert(await page.evaluate(() => [...window.renderedGlyphs].every(glyph => /^[ .,:;=+*%{}]$/.test(glyph))), 'interaction keeps the punctuation palette');
         await page.screenshot({ path: `/tmp/ascii-backdrop-${colorScheme}-${viewport.width}.png` });
-        console.log(`${colorScheme} ${viewport.width}px: punctuation only, animation, high DPI, no overflow: pass`);
+        console.log(`${colorScheme} ${viewport.width}px: punctuation only, animation, mouse reaction, high DPI, no overflow: pass`);
       }
     }
+    await page.waitForFunction(() => window.glyphDisplacement < 0.15, null, { timeout: 8000 });
+    console.log('Mouse wake settles back to the character grid: pass');
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.waitForFunction(() => rafId === 0);
     const still = await page.locator('canvas').evaluate(canvas => canvas.toDataURL());
+    await page.mouse.move(40, 100);
+    await page.mouse.move(300, 500, { steps: 10 });
     await page.waitForTimeout(300);
     assert(await page.locator('canvas').evaluate(canvas => canvas.toDataURL()) === still, 'reduced motion keeps a still ASCII frame');
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });

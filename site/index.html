@@ -44,6 +44,8 @@
       let lastDraw = -Infinity;
       let width;
       let height;
+      let pointer = null;
+      let wake;
 
       const sampleFrame = (source, frame) => {
         sampleCtx.clearRect(0, 0, sample.width, sample.height);
@@ -58,7 +60,21 @@
         rafId = 0;
         if (document.hidden) return;
         if (now - lastDraw >= 1000 / 30) {
+          const elapsed = Number.isFinite(lastDraw) ? now - lastDraw : 0;
           lastDraw = now;
+          const decay = Math.exp(-elapsed / 650);
+          const follow = 1 - Math.exp(-elapsed / 90);
+          const fromX = pointer?.followX ?? 0;
+          const fromY = pointer?.followY ?? 0;
+          const dx = pointer ? (pointer.x - fromX) * follow : 0;
+          const dy = pointer ? (pointer.y - fromY) * follow : 0;
+          const distance = dx * dx + dy * dy;
+          const length = Math.sqrt(distance);
+          const strength = Math.min(1, length / 20);
+          if (pointer) {
+            pointer.followX += dx;
+            pointer.followY += dy;
+          }
           const dark = darkMQ.matches;
           const source = sources[Number(dark)];
           // Slow the source and interpolate its frames so symbols form moving color fields.
@@ -81,27 +97,46 @@
           for (let y = 0; y < sample.height; y++) {
             for (let x = 0; x < sample.width; x++) {
               const i = (y * sample.width + x) * 4;
+              const w = (y * sample.width + x) * 3;
+              let px = x * cellWidth + cellWidth / 2;
+              let py = y * cellHeight + cellHeight / 2;
+              for (let c = 0; c < 3; c++) wake[w + c] *= decay;
+              if (distance > 0.01) {
+                // Paint along the swept segment so fast moves leave an unbroken wake.
+                const along = Math.min(1, Math.max(0, ((px - fromX) * dx + (py - fromY) * dy) / distance));
+                const offsetX = px - fromX - along * dx;
+                const offsetY = py - fromY - along * dy;
+                const influence = Math.exp(-(offsetX * offsetX + offsetY * offsetY) / 10000) * strength;
+                if (influence > wake[w + 2]) {
+                  wake[w] = dx / length * influence * 18;
+                  wake[w + 1] = dy / length * influence * 18;
+                  wake[w + 2] = influence;
+                }
+              }
+              const energy = wake[w + 2];
+              px += wake[w];
+              py += wake[w + 1];
               const r = current[i] + (next[i] - current[i]) * mix;
               const g = current[i + 1] + (next[i + 1] - current[i + 1]) * mix;
               const b = current[i + 2] + (next[i + 2] - current[i + 2]) * mix;
               const opacity = (current[i + 3] + (next[i + 3] - current[i + 3]) * mix) / 255;
               const luminance = r * 0.2126 + g * 0.7152 + b * 0.0722;
               let intensity = (brightest - luminance) / range;
-              ctx.fillStyle = `rgb(${r * 0.5}, ${g * 0.38}, ${b * 0.6})`;
+              ctx.fillStyle = `rgb(${r * 0.5 - energy * 35}, ${g * 0.38 - energy * 25}, ${b * 0.6})`;
               if (dark) {
                 intensity = (luminance - darkest) / range;
-                ctx.fillStyle = `rgb(${80 + r * 0.6}, ${65 + g * 0.7}, ${115 + b * 0.5})`;
+                ctx.fillStyle = `rgb(${80 + r * 0.6 + energy * 55}, ${65 + g * 0.7 + energy * 60}, ${115 + b * 0.5 + energy * 65})`;
               }
-              intensity = Math.min(1, Math.max(0, intensity)) * opacity;
+              intensity = Math.min(1, Math.max(0, intensity) * opacity + energy * 0.4);
               const level = intensity * (glyphs.length - 1);
               const index = Math.floor(level);
               const fade = level - index;
               const alpha = 0.3 + intensity * 0.7;
               ctx.globalAlpha = (1 - fade) * alpha;
-              ctx.fillText(glyphs[index], x * cellWidth + cellWidth / 2, y * cellHeight + cellHeight / 2);
+              ctx.fillText(glyphs[index], px, py);
               if (index + 1 < glyphs.length) {
                 ctx.globalAlpha = fade * alpha;
-                ctx.fillText(glyphs[index + 1], x * cellWidth + cellWidth / 2, y * cellHeight + cellHeight / 2);
+                ctx.fillText(glyphs[index + 1], px, py);
               }
             }
           }
@@ -134,6 +169,8 @@
         ctx.textBaseline = "middle";
         sample.width = Math.ceil(width / cellWidth);
         sample.height = Math.ceil(height / cellHeight);
+        wake = new Float32Array(sample.width * sample.height * 3);
+        pointer = null;
         start = performance.now();
         lastDraw = -Infinity;
         draw(start);
@@ -141,6 +178,16 @@
 
       darkMQ.addEventListener("change", sync);
       motionMQ.addEventListener("change", sync);
+      window.addEventListener("pointermove", (event) => {
+        if (motionMQ.matches || event.pointerType === "touch") return;
+        const x = event.clientX;
+        const y = event.clientY;
+        if (!pointer) pointer = { x, y, followX: x, followY: y };
+        pointer.x = x;
+        pointer.y = y;
+      }, { passive: true });
+      canvas.addEventListener("pointerleave", () => { pointer = null; });
+      window.addEventListener("blur", () => { pointer = null; });
       window.addEventListener("resize", sync);
       document.addEventListener("visibilitychange", sync);
       sync();
