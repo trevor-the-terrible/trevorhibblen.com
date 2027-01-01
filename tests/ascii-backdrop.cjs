@@ -39,6 +39,12 @@ const { chromium } = require('playwright');
         await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
         await page.goto('http://ascii.test/');
         await page.evaluate(() => document.fonts.ready);
+        assert(await page.locator('link[rel="icon"]').evaluate(async link => {
+          const icon = new Image();
+          icon.src = link.href;
+          await icon.decode();
+          return icon.naturalWidth === 16 && icon.naturalHeight === 16;
+        }), 'favicon loads as a valid 16px image');
         await page.waitForFunction(() => window.renderedGlyphs.size > 2);
         await page.waitForTimeout(400);
         const state = await page.evaluate(() => {
