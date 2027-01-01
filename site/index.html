@@ -36,10 +36,26 @@
         inset: 0;
         display: grid;
         place-content: center;
-        gap: 1.25rem;
         padding: 1.5rem;
         text-align: left;
         pointer-events: none;
+      }
+
+      .greeting {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .greeting::before {
+        content: "";
+        position: absolute;
+        inset: -1.5rem -2rem;
+        z-index: -1;
+        border-radius: 2rem;
+        background: rgb(240 235 246 / 68%);
+        filter: blur(24px);
       }
 
       h1, p { margin: 0; }
@@ -75,14 +91,17 @@
       @media (prefers-color-scheme: dark) {
         html, body { background: #17151f; }
         body { color: #f0ebf6; }
+        .greeting::before { display: none; }
       }
     </style>
   </head>
   <body>
     <canvas aria-hidden="true"></canvas>
     <main>
-      <h1>howdy.</h1>
-      <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
+      <div class="greeting">
+        <h1>howdy.</h1>
+        <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
+      </div>
     </main>
     <script>
       const canvas = document.querySelector("canvas");
