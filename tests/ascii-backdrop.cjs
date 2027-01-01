@@ -98,9 +98,11 @@ const { chromium } = require('playwright');
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     const field = await page.evaluate(() => {
+      window.captureEveryGlyph = true;
       sync();
       cancelAnimationFrame(rafId);
-      window.captureEveryGlyph = true;
+      const before = window.glyphPositions;
+      const rates = [];
       let now = performance.now();
       const edges = new Set();
       let minOuter = 1;
@@ -111,6 +113,18 @@ const { chromium } = require('playwright');
         }));
         draw(now += 40);
         cancelAnimationFrame(rafId);
+        if (frame === 24) {
+          window.glyphPositions.forEach(({ x, y }, i) => {
+            const dx = before[i].x - innerWidth / 2;
+            const dy = before[i].y - innerHeight / 2;
+            const radius = Math.hypot(dx, dy);
+            const mx = before[i].x - x;
+            const my = before[i].y - y;
+            if (radius > 150 && Math.abs(mx * dy - my * dx) < 2 * radius) {
+              rates.push((mx * dx + my * dy) / (radius * radius));
+            }
+          });
+        }
         for (const point of window.glyphPositions) {
           if (point.x === 0) edges.add('left');
           if (point.x === innerWidth) edges.add('right');
@@ -128,10 +142,14 @@ const { chromium } = require('playwright');
         }
       }
       window.captureEveryGlyph = false;
-      return { edges: edges.size, minOuter, maxCenter, pointerIgnored: pointer === null };
+      rates.sort((a, b) => a - b);
+      return { edges: edges.size, minOuter, maxCenter, pointerIgnored: pointer === null,
+        radial: rates.length / before.length, median: rates[Math.floor(rates.length / 2)] };
     });
+    assert(field.radial > 0.8 && field.median > 0.007 && field.median < 0.015,
+      'stars recede radially at the reference clip’s typical pace of about 1% per second');
     assert.equal(field.edges, 4, 'stars continually enter from all four viewport edges');
-    assert(field.minOuter > 0.25 && field.maxCenter < 0.18, 'the field stays spread out after a minute without a central pileup');
+    assert(field.minOuter > 0.5 && field.maxCenter < 0.09, 'the field stays spread out after a minute without a central pileup');
     assert(field.pointerIgnored, 'dark mode ignores mouse steering');
     assert(await page.evaluate(() => window.sparklePeak > 0.2), 'stars produce visible sparkle flashes');
     await page.screenshot({ path: '/tmp/ascii-galaxy-one-minute.png' });
