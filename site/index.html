@@ -2,319 +2,148 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Trevor Hibblen</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext x='1' y='11' font-family='Geist Mono' font-size='9'%3E%3E_%3C/text%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trevor Hibblen — ASCII study</title>
+    <link rel="icon" href="data:," />
     <style>
-      @font-face {
-        font-family: "Title";
-        font-display: block;
-        src: url("data:font/woff2;base64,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") format("woff2");
-      }
-
-      *,
-      ::before,
-      ::after {
-        box-sizing: border-box;
+      html, body {
         margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
-        width: 100vw;
-        height: 100vh;
-        min-width: 100vw;
-        min-height: 100vh;
-      }
-
-      html {
-        font-size: 16px;
-        line-height: 1.5;
-      }
-
-      body {
-        overflow-x: hidden;
-        background: oklch(93.88% 0.033 300.19);
-        text-wrap: pretty;
-      }
-
-      .background-layer {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: -1;
-        height: 100vh;
-        height: 100lvh;
         overflow: hidden;
-        pointer-events: none;
+        background: #f0ebf6;
       }
 
-      .background {
-        position: absolute;
-        opacity: 0;
-        transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .background.ready {
-        opacity: 1;
-      }
-
-      /* Pre-blurred 104x64 center of light.gif (480x480) scaled 25x = 2600x1600px. */
-      .background.light {
+      canvas {
         display: block;
-        top: 50%;
-        left: 50%;
-        width: max(2600px, 100%, 162.5vh);
-        width: max(2600px, 100%, 162.5lvh);
-        aspect-ratio: 13 / 8;
-        translate: -50% -50%;
-      }
-
-      /* 28x22 lossless crop at (90, 100) padded back to the original 220x220 canvas. */
-      .background.dark {
-        display: none;
-        inset: 0;
         width: 100%;
-        height: 100%;
-        filter: blur(8px);
-        transform: translateZ(0);
-        scale: 55;
-        translate: 600px -150px;
-      }
-
-      main {
-        display: flex;
-        justify-content: center;
-        height: 100%;
-      }
-
-      section {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-evenly;
-        gap: 0.5rem;
-        width: 100%;
-        height: 100%;
-      }
-
-      h1 {
-        display: flex;
-        flex-direction: column;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 7rem;
-        width: 100%;
-        height: 100%;
-        font-family: "Title", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-        font-size: inherit;
-        font-weight: normal;
-        color: #502da1;
-        text-shadow: 1px 1px #000;
-      }
-
-      .greeting {
-        font-size: 4rem;
-        text-align: center;
-      }
-
-      .tagline {
-        display: block;
-        font-size: 0.875rem;
-        line-height: calc(1.25 / 0.875);
-        text-align: center;
-        text-shadow: none;
-      }
-
-      .wavy-group {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        color: inherit;
-        text-decoration: none;
-      }
-
-      .wavy-group svg {
-        display: inline-block;
-        width: 5rem;
-        height: 5rem;
-        transition: all 700ms cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .tooltip {
-        position: absolute;
-        top: -3rem;
-        left: 50%;
-        translate: -50% 0;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.25rem;
-        background: #502da1;
-        color: #fff;
-        font-size: 0.875rem;
-        line-height: calc(1.25 / 0.875);
-        font-style: italic;
-        white-space: nowrap;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1) 1000ms;
-      }
-
-      @media (hover: hover) {
-        .wavy-group:hover .tooltip {
-          opacity: 1;
-        }
-      }
-
-      @keyframes wavyhand {
-        from {
-          transform: rotate(-8deg);
-        }
-        to {
-          transform: rotate(8deg);
-        }
-      }
-
-      .wavy-group:hover .wavy-hand {
-        animation: wavyhand 1s linear alternate-reverse infinite;
-        color: coral;
-        filter: drop-shadow(0 4px 0px #502da1cc);
-      }
-
-      @keyframes wavy {
-        from {
-          stroke-dashoffset: -25;
-        }
-        to {
-          stroke-dashoffset: 25;
-        }
-      }
-
-      .wavy-group:hover .wavy {
-        stroke-dasharray: 25, 25;
-        color: cyan;
-        animation: wavy 3100ms linear reverse infinite;
-        filter: drop-shadow(0 4px 0px #502da1cc);
-      }
-
-      @media (min-width: 40rem) {
-        section {
-          padding-inline: 1.5rem;
-        }
-
-        .greeting {
-          font-size: 8rem;
-          line-height: 1;
-        }
+        height: 100dvh;
       }
 
       @media (prefers-color-scheme: dark) {
-        body {
-          background: oklch(30.14% 0.0826 296.5);
-        }
-
-        .background.light {
-          display: none;
-        }
-
-        .background.dark {
-          display: block;
-        }
-
-        h1 {
-          color: oklch(98.5% 0.001 106.423);
-        }
-
-        .tooltip {
-          background: rgb(0 0 0 / 0.5);
-        }
+        html, body { background: #17151f; }
       }
     </style>
   </head>
   <body>
-    <div class="background-layer" aria-hidden="true">
-      <canvas class="background light" width="32" height="16"></canvas>
-      <img class="background dark" alt="" />
-      <noscript><img class="background dark ready" src="dark.webp?v=2" alt="" /></noscript>
-    </div>
-
-    <main>
-      <section>
-        <h1 data-test="title">
-          <span class="greeting">
-            Hi.
-            <span class="tagline">This is where I park my name.</span>
-          </span>
-
-          <a class="wavy-group" href="https://www.linkedin.com/in/trevor-hibblen-53b9b3a" target="linkedin.com" rel="noopener" aria-label="LinkedIn">
-            <svg class="wavy-hand" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg>
-            <svg class="wavy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg>
-            <span class="tooltip">Hand + Wave...or smelly hands?</span>
-          </a>
-        </h1>
-      </section>
-    </main>
-
+    <canvas aria-hidden="true"></canvas>
     <script>
-      const lightCanvas = document.querySelector(".background.light");
-      const lightCtx = lightCanvas.getContext("2d");
-      const darkImg = document.querySelector(".background.dark");
+      const canvas = document.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
+      const sample = document.createElement("canvas");
+      const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
       const darkMQ = matchMedia("(prefers-color-scheme: dark)");
-      let sheet;
-      let darkLoaded = false;
+      const motionMQ = matchMedia("(prefers-reduced-motion: reduce)");
+      const sources = [
+        { src: "light.avif?v=2", width: 32, height: 16, columns: 14, frames: 193, fps: 15 },
+        { src: "dark-sheet.png?v=1", width: 28, height: 22, columns: 10, frames: 10, fps: 10 },
+      ];
+      const glyphs = " .,:;=+*%{}";
+      const cellWidth = 9;
+      const cellHeight = 14;
       let rafId = 0;
-      let start;
-      let lastFrame = -1;
+      let start = 0;
+      let lastDraw = -Infinity;
+      let width;
+      let height;
 
-      const drawLight = (now) => {
-        if (start == null) start = now;
-        const frame = Math.floor(((now - start) * 15) / 1000) % 193;
-        if (frame !== lastFrame) {
-          if (lastFrame === -1) lightCanvas.classList.add("ready");
-          lastFrame = frame;
-          lightCtx.drawImage(sheet, (frame % 14) * 32, Math.floor(frame / 14) * 16, 32, 16, 0, 0, 32, 16);
-        }
-        rafId = requestAnimationFrame(drawLight);
+      const sampleFrame = (source, frame) => {
+        sampleCtx.clearRect(0, 0, sample.width, sample.height);
+        sampleCtx.drawImage(source.image,
+          (frame % source.columns) * source.width, Math.floor(frame / source.columns) * source.height,
+          source.width, source.height,
+          0, 0, sample.width, sample.height);
+        return sampleCtx.getImageData(0, 0, sample.width, sample.height).data;
       };
 
-      const syncBg = () => {
-        if (darkMQ.matches) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-          if (!darkLoaded) {
-            darkLoaded = true;
-            darkImg.decoding = "async";
-            darkImg.fetchPriority = "low";
-            darkImg.onload = () => {
-              darkImg.decode().catch(() => {}).finally(() => darkImg.classList.add("ready"));
-            };
-            darkImg.src = "dark.webp?v=2";
+      const draw = (now) => {
+        rafId = 0;
+        if (document.hidden) return;
+        if (now - lastDraw >= 1000 / 30) {
+          lastDraw = now;
+          const dark = darkMQ.matches;
+          const source = sources[Number(dark)];
+          // Slow the source and interpolate its frames so symbols form moving color fields.
+          const position = motionMQ.matches ? 0 : ((now - start) * source.fps * 0.35 / 1000) % source.frames;
+          const frame = Math.floor(position);
+          const mix = position - frame;
+          const current = sampleFrame(source, frame);
+          const next = sampleFrame(source, (frame + 1) % source.frames);
+          let darkest = 255;
+          let brightest = 0;
+          for (let i = 0; i < current.length; i += 4) {
+            const luminance = (current[i] + (next[i] - current[i]) * mix) * 0.2126
+              + (current[i + 1] + (next[i + 1] - current[i + 1]) * mix) * 0.7152
+              + (current[i + 2] + (next[i + 2] - current[i + 2]) * mix) * 0.0722;
+            darkest = Math.min(darkest, luminance);
+            brightest = Math.max(brightest, luminance);
           }
-          return;
+          const range = Math.max(24, brightest - darkest);
+          ctx.clearRect(0, 0, width, height);
+          for (let y = 0; y < sample.height; y++) {
+            for (let x = 0; x < sample.width; x++) {
+              const i = (y * sample.width + x) * 4;
+              const r = current[i] + (next[i] - current[i]) * mix;
+              const g = current[i + 1] + (next[i + 1] - current[i + 1]) * mix;
+              const b = current[i + 2] + (next[i + 2] - current[i + 2]) * mix;
+              const opacity = (current[i + 3] + (next[i + 3] - current[i + 3]) * mix) / 255;
+              const luminance = r * 0.2126 + g * 0.7152 + b * 0.0722;
+              let intensity = (brightest - luminance) / range;
+              ctx.fillStyle = `rgb(${r * 0.5}, ${g * 0.38}, ${b * 0.6})`;
+              if (dark) {
+                intensity = (luminance - darkest) / range;
+                ctx.fillStyle = `rgb(${80 + r * 0.6}, ${65 + g * 0.7}, ${115 + b * 0.5})`;
+              }
+              intensity = Math.min(1, Math.max(0, intensity)) * opacity;
+              const level = intensity * (glyphs.length - 1);
+              const index = Math.floor(level);
+              const fade = level - index;
+              const alpha = 0.3 + intensity * 0.7;
+              ctx.globalAlpha = (1 - fade) * alpha;
+              ctx.fillText(glyphs[index], x * cellWidth + cellWidth / 2, y * cellHeight + cellHeight / 2);
+              if (index + 1 < glyphs.length) {
+                ctx.globalAlpha = fade * alpha;
+                ctx.fillText(glyphs[index + 1], x * cellWidth + cellWidth / 2, y * cellHeight + cellHeight / 2);
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
         }
-        if (document.hidden) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-          return;
-        }
-        if (!sheet) {
-          sheet = new Image();
-          sheet.decoding = "async";
-          sheet.fetchPriority = "low";
-          sheet.onload = syncBg;
-          sheet.src = "light.avif?v=2";
-          return;
-        }
-        if (sheet.complete && sheet.naturalWidth && !rafId) {
-          rafId = requestAnimationFrame(drawLight);
-        }
+        if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
       };
 
-      darkMQ.addEventListener("change", syncBg);
-      document.addEventListener("visibilitychange", syncBg);
-      requestAnimationFrame(syncBg);
+      const sync = () => {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        if (document.hidden) return;
+        const source = sources[Number(darkMQ.matches)];
+        if (!source.image) {
+          source.image = new Image();
+          source.image.onload = sync;
+          source.image.src = source.src;
+          return;
+        }
+        if (!source.image.complete || !source.image.naturalWidth) return;
+        const bounds = canvas.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        const dpr = Math.min(devicePixelRatio, 2);
+        canvas.width = Math.ceil(width * dpr);
+        canvas.height = Math.ceil(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.font = 'bold 12px "Courier New", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        sample.width = Math.ceil(width / cellWidth);
+        sample.height = Math.ceil(height / cellHeight);
+        start = performance.now();
+        lastDraw = -Infinity;
+        draw(start);
+      };
+
+      darkMQ.addEventListener("change", sync);
+      motionMQ.addEventListener("change", sync);
+      window.addEventListener("resize", sync);
+      document.addEventListener("visibilitychange", sync);
+      sync();
     </script>
   </body>
 </html>

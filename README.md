@@ -8,16 +8,7 @@ Requires [PDM](https://pdm-project.org/). `pdm dev` serves `site/` on http://loc
 pdm install
 pdm dev
 ```
-
-## Title font
-The `@font-face` in `site/index.html` inlines a base64 `woff2` subset of [Inter](https://github.com/rsms/inter) pinned to weight 400 and the characters in the `<h1>` (keeping `kern` and the `opsz` axis, dropping unused layout features and alternate glyphs). After changing that text, regenerate and re-inline it from `ae717c1:public/fonts/Inter-VariableFont_opsz,wght.ttf` (requires `fonttools` and `brotli`):
-```sh
-git show ae717c1:public/fonts/Inter-VariableFont_opsz,wght.ttf > /tmp/inter.ttf
-fonttools varLib.instancer /tmp/inter.ttf wght=400 -o /tmp/inter-400.ttf
-pyftsubset /tmp/inter-400.ttf --text='<all h1 text>' --layout-features='kern' --no-hinting --name-IDs='1,2,4,6' --drop-tables+=DSIG --flavor=woff2 --output-file=/tmp/title.woff2
-base64 -w0 /tmp/title.woff2
-```
-Optional further size cut (~1.6 KB smaller, slightly tighter tracking on the 14px tagline/tooltip): also pin `opsz=32` in the `varLib.instancer` step (`wght=400 opsz=32`).
+For port 3000, run `pdm run livereload site -p 3000`. Serve the entire `site/` directory: `bun site/index.html` returns the HTML fallback for the dynamically loaded background images, leaving the background blank.
 
 ## Backgrounds
 The page only ever shows a small, heavily blurred region of each background animation, so `site/` keeps just that region at original source speed (15 fps light, 10 fps dark). The sources are `site/light.gif` and `site/dark.gif` in commit `05a2325` (same blobs as `3d56bf4`). Regenerate with `ffmpeg` (built with `libwebp`) and `avifenc`:
@@ -26,7 +17,16 @@ git show 05a2325:site/light.gif | ffmpeg -y -i pipe:0 -vf "format=gbrp,gblur=sig
 avifenc -q 43 -s 0 -y 444 --cicp 1/13/1 -r full /tmp/light-sheet.png site/light.avif
 git show 05a2325:site/dark.gif | ffmpeg -y -i pipe:0 -vf "crop=28:22:90:100,format=rgba,pad=220:220:90:100:color=black@0" -fps_mode passthrough -c:v libwebp_anim -lossless 1 -compression_level 6 -loop 0 site/dark.webp
 ```
-The light sprite sheet (`14x14` grid of `32x16` tiles for 193 frames) renders on a `<canvas>` at exact 25x up to `2600x1600` CSS px (uniformly zooming past that; without JavaScript, light mode falls back to the solid `body` background color). Its dimensions, the `?v=` cache-busting query string, and the `.background.light` / `.background.dark` rules in `site/index.html` are tied together; change them together.
+The ASCII study renders these source animations as colored JavaScript punctuation (`. , : ; = + * % { }`) on a 9x14px monospace grid. Character density follows luminance, adjacent glyphs crossfade, and source frames interpolate at 35% playback speed. The full source frame stretches to fill the viewport; there is no image layer underneath the characters and no foreground copy, icons, or mouse effects.
+
+Dark mode uses `dark-sheet.png` (ten `28x22` tiles). Regenerate it from the archived animation with ImageMagick:
+```sh
+magick site/dark.webp -coalesce -crop 28x22+90+100 +repage +append -define png:color-type=6 site/dark-sheet.png
+```
+Reduced motion renders a static ASCII frame; hidden tabs stop rendering. Without JavaScript or a loaded source image, the page retains its solid theme color. Everything runs in `site/index.html`, with no runtime dependencies or external fonts.
+
+## Check the ASCII backdrop
+With Playwright available to Node and Chromium installed, run `node tests/ascii-backdrop.cjs`. Set `NODE_PATH` to an existing Playwright installation's `node_modules` if needed, and `CHROMIUM_PATH` if Chromium is not at `/usr/bin/chromium`. The check covers the punctuation-only renderer, both themes, desktop/phone sizes, animation, reduced motion, live theme changes, and missing images. Screenshots are written to `/tmp/ascii-backdrop-*.png`.
 
 ## Deploy
 Pushing to `main` runs `.github/workflows/default-release.yml`, which syncs `site/` to S3 and invalidates the CloudFront cache.
