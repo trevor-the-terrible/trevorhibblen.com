@@ -17,12 +17,18 @@ const { chromium } = require('playwright');
         if (this.canvas.isConnected) { window.glyphDisplacement = 0; window.glyphPositions = []; }
         return clearRect.apply(this, args);
       };
+      window.sparklePeak = 0;
+      const fillRect = CanvasRenderingContext2D.prototype.fillRect;
+      CanvasRenderingContext2D.prototype.fillRect = function (...args) {
+        if (this.canvas.isConnected) window.sparklePeak = Math.max(window.sparklePeak, this.globalAlpha);
+        return fillRect.apply(this, args);
+      };
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
         window.renderedGlyphs.add(text);
         const [x, y] = args;
         const previous = window.glyphPositions.at(-1);
-        if (!previous || previous.x !== x || previous.y !== y) window.glyphPositions.push({ x, y });
+        if (window.captureEveryGlyph || !previous || previous.x !== x || previous.y !== y) window.glyphPositions.push({ x, y });
         const offsetX = Math.abs(x - (Math.round((x - 4.5) / 9) * 9 + 4.5));
         const offsetY = Math.abs(y - (Math.round((y - 7) / 14) * 14 + 7));
         window.glyphDisplacement = Math.max(window.glyphDisplacement, offsetX + offsetY);
@@ -81,15 +87,60 @@ const { chromium } = require('playwright');
         await page.screenshot({ path: `/tmp/ascii-backdrop-${colorScheme}-${viewport.width}.png` });
         for (const nextTheme of [colorScheme === 'light' ? 'dark' : 'light', colorScheme]) {
           await page.emulateMedia({ colorScheme: nextTheme });
-          await page.waitForFunction(() => sources[Number(darkMQ.matches)].image?.naturalWidth, null, { timeout: 3000 });
+          await page.waitForFunction(() => rafId !== 0, null, { timeout: 3000 });
           const frame = await page.locator('canvas').evaluate(canvas => canvas.toDataURL());
           await page.waitForFunction(previous => document.querySelector('canvas').toDataURL() !== previous, frame, { timeout: 3000 });
           assert.deepEqual(errors, [], 'theme switching never draws an unloaded image');
         }
         console.log(`${colorScheme} ${viewport.width}px: first and repeat theme switches keep animating: pass`);
-        console.log(`${colorScheme} ${viewport.width}px: punctuation only, animation, mouse reaction, high DPI, no overflow: pass`);
+        console.log(`${colorScheme} ${viewport.width}px: punctuation, animation, high DPI, no overflow: pass`);
       }
     }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const field = await page.evaluate(() => {
+      sync();
+      cancelAnimationFrame(rafId);
+      window.captureEveryGlyph = true;
+      let now = performance.now();
+      const edges = new Set();
+      let minOuter = 1;
+      let maxCenter = 0;
+      for (let frame = 0; frame < 1500; frame++) {
+        window.dispatchEvent(new PointerEvent('pointermove', {
+          clientX: frame % innerWidth, clientY: frame % innerHeight, pointerType: 'mouse',
+        }));
+        draw(now += 40);
+        cancelAnimationFrame(rafId);
+        for (const point of window.glyphPositions) {
+          if (point.x === 0) edges.add('left');
+          if (point.x === innerWidth) edges.add('right');
+          if (point.y === 0) edges.add('top');
+          if (point.y === innerHeight) edges.add('bottom');
+        }
+        if (frame % 250 === 249) {
+          const points = window.glyphPositions;
+          const outer = points.filter(p => p.x < innerWidth * 0.2 || p.x > innerWidth * 0.8
+            || p.y < innerHeight * 0.2 || p.y > innerHeight * 0.8).length / points.length;
+          const center = points.filter(p => Math.abs(p.x / innerWidth - 0.5) < 0.1
+            && Math.abs(p.y / innerHeight - 0.5) < 0.1).length / points.length;
+          minOuter = Math.min(minOuter, outer);
+          maxCenter = Math.max(maxCenter, center);
+        }
+      }
+      window.captureEveryGlyph = false;
+      return { edges: edges.size, minOuter, maxCenter, pointerIgnored: pointer === null };
+    });
+    assert.equal(field.edges, 4, 'stars continually enter from all four viewport edges');
+    assert(field.minOuter > 0.25 && field.maxCenter < 0.18, 'the field stays spread out after a minute without a central pileup');
+    assert(field.pointerIgnored, 'dark mode ignores mouse steering');
+    assert(await page.evaluate(() => window.sparklePeak > 0.2), 'stars produce visible sparkle flashes');
+    await page.screenshot({ path: '/tmp/ascii-galaxy-one-minute.png' });
+    console.log('Galaxy edge entry, sustained spread, sparkle and pointer independence: pass', field);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.mouse.move(25, 420);
+    await page.mouse.move(300, 420, { steps: 12 });
+    await page.waitForFunction(() => window.glyphDisplacement > 1);
     await page.waitForFunction(() => window.glyphDisplacement < 0.15, null, { timeout: 8000 });
     console.log('Mouse wake settles back to the character grid: pass');
     const spacing = await page.evaluate(() => {
@@ -111,7 +162,7 @@ const { chromium } = require('playwright');
       }
       return { minX, minY };
     });
-    await page.screenshot({ path: '/tmp/ascii-circles-dark.png' });
+    await page.screenshot({ path: '/tmp/ascii-circles-light.png' });
     await page.evaluate(() => sync());
     console.log('Repeated circles: minimum character spacing', spacing);
     assert(spacing.minX >= 7 && spacing.minY >= 12, 'intersecting strokes keep neighboring glyphs apart');
