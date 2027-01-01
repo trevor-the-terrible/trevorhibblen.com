@@ -150,6 +150,7 @@
           depth, speed,
           // Projected area contracts at twice the radial rate. Match it to keep density even.
           remaining: -Math.log1p(-Math.random()) / (2 * speed),
+          glow: 0,
           phase: Math.random() * Math.PI * 2,
           twinkle: 1 + Math.random(),
           color: starColors[Math.floor(Math.random() * starColors.length)],
@@ -157,8 +158,9 @@
         };
       };
 
-      const drawGalaxy = (elapsed) => {
+      const drawGalaxy = (elapsed, influenceAt) => {
         const step = Math.min(elapsed, 64) / 1000;
+        const decay = Math.exp(-elapsed / 360);
         ctx.clearRect(0, 0, width, height);
         for (const star of stars) {
           const { depth, speed } = star;
@@ -173,25 +175,30 @@
           }
           const px = Math.round((0.5 + star.x) * width);
           const py = Math.round((0.5 + star.y) * height);
-          const alpha = Math.min(1, star.remaining) * (0.28 + depth * 0.72);
+          star.glow = Math.max(star.glow * decay, influenceAt(px, py, 60));
+          const fade = Math.min(1, star.remaining);
+          const alpha = fade * (0.28 + depth * 0.72);
           star.phase += step * star.twinkle;
           const sparkle = Math.pow(Math.max(0, Math.sin(star.phase)), 16);
+          const hover = star.glow * (0.75 + 0.25 * Math.sin(star.phase * 4));
+          const ambient = star.glyph === "+" || star.glyph === "*" ? sparkle : 0;
+          const flare = Math.max(alpha * ambient, fade * hover);
           ctx.font = `bold ${Math.round(7 + depth * 11)}px "Courier New", monospace`;
           ctx.fillStyle = star.color;
-          ctx.globalAlpha = alpha * (0.65 + sparkle * 0.35);
+          ctx.globalAlpha = Math.max(alpha * (0.65 + sparkle * 0.35), flare);
           ctx.fillText(star.glyph, px, py);
-          if (sparkle > 0.02 && (star.glyph === "+" || star.glyph === "*")) {
-            const ray = Math.round(3 + sparkle * depth * 14);
+          if (Math.max(ambient, hover) > 0.02) {
+            const ray = Math.round(3 + Math.max(ambient * depth, hover) * 14);
             ctx.save();
             ctx.translate(px, py);
             if (star.glyph === "*") ctx.rotate(Math.PI / 4);
-            ctx.globalAlpha = alpha * sparkle * 0.7;
+            ctx.globalAlpha = flare * 0.7;
             ctx.fillRect(-ray, 0, ray * 2 + 1, 1);
             ctx.fillRect(0, -ray, 1, ray * 2 + 1);
             ctx.shadowColor = star.color;
             ctx.shadowBlur = 8;
             ctx.fillStyle = "#e9f2ff";
-            ctx.globalAlpha = alpha * sparkle;
+            ctx.globalAlpha = flare;
             ctx.fillRect(-2, -2, 5, 5);
             ctx.restore();
           }
@@ -221,24 +228,33 @@
         if (now - lastDraw >= 1000 / 30) {
           const elapsed = Number.isFinite(lastDraw) ? now - lastDraw : 0;
           lastDraw = now;
-          if (dark) {
-            drawGalaxy(elapsed);
-            if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
-            return;
-          }
-          const decay = Math.exp(-elapsed / 650);
           const follow = 1 - Math.exp(-elapsed / 90);
           const fromX = pointer?.followX ?? 0;
           const fromY = pointer?.followY ?? 0;
           const dx = pointer ? (pointer.x - fromX) * follow : 0;
           const dy = pointer ? (pointer.y - fromY) * follow : 0;
           const distance = dx * dx + dy * dy;
-          const length = Math.sqrt(distance);
-          const strength = Math.min(1, length / 20);
           if (pointer) {
             pointer.followX += dx;
             pointer.followY += dy;
           }
+          // Sample the whole stroke so fast moves leave an unbroken wake.
+          const influenceAt = (px, py, radius) => {
+            if (!pointer) return 0;
+            const projection = (px - fromX) * dx + (py - fromY) * dy;
+            const along = distance ? Math.min(1, Math.max(0, projection / distance)) : 0;
+            const offsetX = px - fromX - along * dx;
+            const offsetY = py - fromY - along * dy;
+            return Math.exp(-(offsetX * offsetX + offsetY * offsetY) / (radius * radius));
+          };
+          if (dark) {
+            drawGalaxy(elapsed, influenceAt);
+            if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
+            return;
+          }
+          const decay = Math.exp(-elapsed / 650);
+          const length = Math.sqrt(distance);
+          const strength = Math.min(1, length / 20);
           // Slow the source and interpolate its frames so symbols form moving color fields.
           const position = motionMQ.matches ? 0 : ((now - start) * source.fps * 0.35 / 1000) % source.frames;
           const frame = Math.floor(position);
@@ -264,11 +280,7 @@
               let py = y * cellHeight + cellHeight / 2;
               for (let c = 0; c < 3; c++) wake[w + c] *= decay;
               if (distance > 0.01) {
-                // Paint along the swept segment so fast moves leave an unbroken wake.
-                const along = Math.min(1, Math.max(0, ((px - fromX) * dx + (py - fromY) * dy) / distance));
-                const offsetX = px - fromX - along * dx;
-                const offsetY = py - fromY - along * dy;
-                const influence = Math.exp(-(offsetX * offsetX + offsetY * offsetY) / 10000) * strength;
+                const influence = influenceAt(px, py, 100) * strength;
                 // Blend crossing directions instead of abruptly replacing a neighboring stroke.
                 const blend = 1 - Math.exp(-influence * elapsed / 90);
                 wake[w] += (dx / length * influence * 18 - wake[w]) * blend;
@@ -336,6 +348,7 @@
         if (darkMQ.matches && (!stars.length || resized)) {
           stars = Array.from({ length: Math.min(1000, Math.ceil(width * height / 1700)) }, () => createStar());
         }
+        for (const star of stars) star.glow = 0;
         start = performance.now();
         lastDraw = -Infinity;
         draw(start);
@@ -344,7 +357,7 @@
       darkMQ.addEventListener("change", sync);
       motionMQ.addEventListener("change", sync);
       window.addEventListener("pointermove", (event) => {
-        if (darkMQ.matches || motionMQ.matches || event.pointerType === "touch") return;
+        if (motionMQ.matches || event.pointerType === "touch") return;
         const x = event.clientX;
         const y = event.clientY;
         if (!pointer) pointer = { x, y, followX: x, followY: y };

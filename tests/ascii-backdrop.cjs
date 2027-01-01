@@ -147,17 +147,48 @@ const { chromium } = require('playwright');
       }
       window.captureEveryGlyph = false;
       rates.sort((a, b) => a - b);
-      return { edges: edges.size, minOuter, maxCenter, pointerIgnored: pointer === null,
+      return { edges: edges.size, minOuter, maxCenter,
         radial: rates.length / before.length, median: rates[Math.floor(rates.length / 2)] };
     });
     assert(field.radial > 0.8 && field.median > 0.007 && field.median < 0.015,
       'stars recede radially at the reference clip’s typical pace of about 1% per second');
     assert.equal(field.edges, 4, 'stars continually enter from all four viewport edges');
     assert(field.minOuter > 0.5 && field.maxCenter < 0.09, 'the field stays spread out after a minute without a central pileup');
-    assert(field.pointerIgnored, 'dark mode ignores mouse steering');
     assert(await page.evaluate(() => window.sparklePeak > 0.2), 'stars produce visible sparkle flashes');
     await page.screenshot({ path: '/tmp/ascii-galaxy-one-minute.png' });
-    console.log('Galaxy edge entry, sustained spread, sparkle and pointer independence: pass', field);
+    console.log('Galaxy edge entry and sustained radial motion during mouse movement: pass', field);
+    const glow = await page.evaluate(() => {
+      // Isolate one dot that doesn't produce ambient rays.
+      stars = [{ ...createStar(), x: 0, y: 0, glyph: '.', remaining: 10 }];
+      window.dispatchEvent(new Event('blur'));
+      const move = (x, pointerType = 'mouse') => window.dispatchEvent(new PointerEvent('pointermove', {
+        clientX: x, clientY: innerHeight / 2, pointerType,
+      }));
+      const frame = () => {
+        window.sparklePeak = 0;
+        draw(lastDraw + 40);
+        cancelAnimationFrame(rafId);
+        return window.sparklePeak;
+      };
+      move(innerWidth / 2, 'touch');
+      const touch = frame();
+      move(innerWidth / 2);
+      const hover = frame();
+      document.documentElement.dispatchEvent(new PointerEvent('pointerleave'));
+      for (let i = 0; i < 26; i++) frame();
+      const trail = frame();
+      for (let i = 0; i < 12; i++) frame();
+      move(0);
+      const far = frame();
+      move(innerWidth);
+      frame();
+      return { touch, hover, trail, far, sweep: frame() };
+    });
+    assert.equal(glow.touch, 0, 'touch leaves the starfield alone');
+    assert(glow.hover > 0.45 && glow.trail > 0 && glow.trail < 0.1 && glow.far === 0,
+      'a faint sparkle lingers past one second and clears by 1.6 seconds');
+    assert(glow.sweep > 0.45, 'a fast sweep lights stars between pointer events');
+    console.log('Local star hover, fading wake, fast sweep and touch: pass');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: 'light' });
     await page.mouse.move(25, 420);
