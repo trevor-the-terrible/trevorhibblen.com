@@ -10,10 +10,12 @@ To use [PDM](https://pdm-project.org/) instead, run `pdm install` once, then `pd
 ## Size budget
 Run `python3 tests/site-budget.py` to check that every file in `site/` totals less than 70,000 bytes before HTTP compression. Deployment runs this check before uploading. This counts the light animation, font, and procedural dark renderer; dark mode needs no image or video download.
 
-Space Grotesk is bundled as a variable WOFF2 with Latin characters, punctuation and combining marks. The [font license](site/SpaceGrotesk-OFL.txt) ships alongside it. Regenerate the subset with FontTools from the pinned upstream source:
+The variable Space Grotesk font contains the greeting plus Q and T. Keeping those two extra letters preserved the apostrophe’s rendering in desktop and 4K Chromium screenshots. The [font license](site/SpaceGrotesk-OFL.txt) ships alongside it.
+
+When the greeting changes, update `--text` below, regenerate the font, and run the backdrop check to catch fallback glyphs.
 ```sh
 curl -fsSL 'https://raw.githubusercontent.com/floriankarsten/space-grotesk/03507d024a01282884232081fc6011c09ff4e849/fonts/ttf/SpaceGrotesk%5Bwght%5D.ttf' -o /tmp/SpaceGrotesk.ttf
-uv run --no-project --with 'fonttools[woff]' fonttools subset /tmp/SpaceGrotesk.ttf --unicodes='U+0000-024F,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122' --flavor=woff2 --output-file=site/SpaceGrotesk-Latin.woff2
+uv run --no-project --with 'fonttools[woff]==4.69.1' fonttools subset /tmp/SpaceGrotesk.ttf --text="howdy. i'm trevor. this is where i park my name." --unicodes=U+0051,U+0054 --layout-features=kern --flavor=woff2 --output-file=site/SpaceGrotesk-Latin.woff2
 ```
 
 ## Backgrounds

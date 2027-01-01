@@ -1,374 +1,364 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trevor Hibblen</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
-    <link rel="stylesheet" href="font.css" />
-    <link rel="preload" as="image" href="light.avif?v=2" media="(prefers-color-scheme: light)" />
-    <style>
-      html, body {
-        margin: 0;
-        overflow: hidden;
-        background: #f0ebf6;
-      }
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trevor Hibblen</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+<link rel="stylesheet" href="font.css" />
+<link rel="preload" as="image" href="light.avif?v=2" media="(prefers-color-scheme: light)" />
+<style>
+html, body {
+  margin: 0;
+  overflow: hidden;
+  background: #f0ebf6;
+}
 
-      body {
-        color: #302044;
-        font-family: "Space Grotesk", sans-serif;
-      }
+body {
+  color: #302044;
+  font-family: "Space Grotesk", sans-serif;
+}
 
-      canvas {
-        display: block;
-        width: 100%;
-        height: 100dvh;
-      }
+canvas {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+}
 
-      main {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-content: center;
-        padding: 1.5rem;
-        text-align: left;
-        pointer-events: none;
-      }
+main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 1.5rem;
+  text-align: left;
+  pointer-events: none;
+}
 
-      .greeting {
-        position: relative;
-        isolation: isolate;
-        display: grid;
-        gap: 0.95em;
-        font-size: clamp(1.125rem, min(2.1vw, 3.6dvh), 2.5rem);
-        color: inherit;
-        text-decoration: none;
-        pointer-events: auto;
-      }
+.greeting {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 0.95em;
+  font-size: clamp(1.125rem, min(2.1vw, 3.6dvh), 2.5rem);
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
 
-      .greeting:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 12px;
-      }
+.greeting:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 12px;
+}
 
-      .greeting::before {
-        content: "";
-        position: absolute;
-        inset: -2.25rem;
-        z-index: -1;
-        border-radius: 2rem;
-        background: rgb(240 235 246 / 82%);
-        filter: blur(24px);
-        pointer-events: none;
-      }
+.greeting::before {
+  content: "";
+  position: absolute;
+  inset: -2.25rem;
+  z-index: -1;
+  border-radius: 2rem;
+  background: rgb(240 235 246 / 82%);
+  filter: blur(24px);
+  pointer-events: none;
+}
 
-      h1, p { margin: 0; }
+h1, p { margin: 0; }
 
-      h1 {
-        font-size: 5.75em;
-        font-weight: 525;
-        letter-spacing: -0.055em;
-        text-indent: -0.065em; /* Align the h's ink with the introduction's i. */
-        line-height: 1;
-        animation: arrive 900ms ease-out both;
-      }
+h1 {
+  font-size: 5.75em;
+  font-weight: 525;
+  letter-spacing: -0.055em;
+  text-indent: -0.065em; /* Align the h's ink with the introduction's i. */
+  line-height: 1;
+  animation: arrive 900ms ease-out both;
+}
 
-      p {
-        color: #59436c;
-        letter-spacing: -0.015em;
-        line-height: 1.4;
-        text-wrap: balance;
-      }
+p {
+  color: #59436c;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
 
-      p span {
-        animation: arrive 900ms ease-out 950ms both;
-      }
+p span { animation: arrive 900ms ease-out 950ms both; }
+p span + span { animation-delay: 1900ms; }
 
-      p span + span { animation-delay: 1900ms; }
+@media (max-width: 440px) {
+  main { padding: 1rem; }
+  .greeting { font-size: 5.65vw; }
+  h1 { font-size: 4.3em; }
+  p span { display: block; }
+}
 
-      @media (max-width: 440px) {
-        main { padding: 1rem; }
-        .greeting { font-size: 5.65vw; }
-        h1 { font-size: 4.3em; }
-        p span { display: block; }
-      }
+@keyframes arrive { from { opacity: 0; } }
 
-      @keyframes arrive {
-        from { opacity: 0; }
-        to { opacity: 1; }
-      }
+@media (prefers-reduced-motion: reduce) {
+  h1, p span { animation: none; }
+}
 
-      @media (prefers-reduced-motion: reduce) {
-        h1, p span { animation: none; }
-      }
+@media (prefers-color-scheme: dark) {
+  html, body { background: #030711; }
+  body { color: #f2f5ff; }
+  p { color: #bac9e5; }
+  .greeting::before { background: rgb(3 7 17 / 58%); }
+}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+  <a class="greeting" href="https://www.linkedin.com/in/trevor-hibblen-53b9b3a" target="_blank" rel="noopener" title="Trevor on LinkedIn">
+    <h1>howdy.</h1>
+    <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
+  </a>
+</main>
+<script>
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const sample = document.createElement("canvas");
+const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+const motionMQ = matchMedia("(prefers-reduced-motion: reduce)");
+const source = { width: 32, height: 16, columns: 14, frames: 193, fps: 15 };
+const glyphs = " .,:;=+*%{}";
+const cellWidth = 9;
+const cellHeight = 14;
+let rafId = 0;
+let start = 0;
+let lastDraw = -Infinity;
+let renderedDark;
+let renderedReduced;
+let width;
+let height;
+let pointer = null;
+let wake;
+let stars = [];
+const starColors = ["#397dff", "#397dff", "#66d9ef", "#b2efd4", "#efb4c7", "#e9f2ff"];
 
-      @media (prefers-color-scheme: dark) {
-        html, body { background: #030711; }
-        body { color: #f2f5ff; }
-        p { color: #bac9e5; }
-        .greeting::before { background: rgb(3 7 17 / 58%); }
-      }
-    </style>
-  </head>
-  <body>
-    <canvas aria-hidden="true"></canvas>
-    <main>
-      <a class="greeting" href="https://www.linkedin.com/in/trevor-hibblen-53b9b3a" target="_blank" rel="noopener" title="Trevor on LinkedIn">
-        <h1>howdy.</h1>
-        <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
-      </a>
-    </main>
-    <script>
-      const canvas = document.querySelector("canvas");
-      const ctx = canvas.getContext("2d");
-      const sample = document.createElement("canvas");
-      const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
-      const darkMQ = matchMedia("(prefers-color-scheme: dark)");
-      const motionMQ = matchMedia("(prefers-reduced-motion: reduce)");
-      const source = { width: 32, height: 16, columns: 14, frames: 193, fps: 15 };
-      const glyphs = " .,:;=+*%{}";
-      const cellWidth = 9;
-      const cellHeight = 14;
-      let rafId = 0;
-      let start = 0;
-      let lastDraw = -Infinity;
-      let renderedDark;
-      let renderedReduced;
-      let width;
-      let height;
-      let pointer = null;
-      let wake;
-      let stars = [];
-      const starColors = ["#397dff", "#397dff", "#66d9ef", "#b2efd4", "#efb4c7", "#e9f2ff"];
+const createStar = (depth = Math.random()) => {
+  const speed = 0.003 + 0.029 * depth * depth;
+  const glyphs = ".......:+*";
+  return {
+    x: Math.random() - 0.5,
+    y: Math.random() - 0.5,
+    depth, speed,
+    // Projected area contracts at twice the radial rate. Match it to keep density even.
+    remaining: -Math.log1p(-Math.random()) / (2 * speed),
+    glow: 0,
+    phase: Math.random() * Math.PI * 2,
+    twinkle: 1 + Math.random(),
+    color: starColors[Math.floor(Math.random() * starColors.length)],
+    glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+  };
+};
 
-      const createStar = (depth = Math.random()) => {
-        const speed = 0.003 + 0.029 * depth * depth;
-        const glyphs = ".......:+*";
-        return {
-          x: Math.random() - 0.5,
-          y: Math.random() - 0.5,
-          depth, speed,
-          // Projected area contracts at twice the radial rate. Match it to keep density even.
-          remaining: -Math.log1p(-Math.random()) / (2 * speed),
-          glow: 0,
-          phase: Math.random() * Math.PI * 2,
-          twinkle: 1 + Math.random(),
-          color: starColors[Math.floor(Math.random() * starColors.length)],
-          glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
-        };
-      };
+const drawGalaxy = (elapsed, influenceAt) => {
+  const step = Math.min(elapsed, 64) / 1000;
+  const decay = Math.exp(-elapsed / 360);
+  ctx.clearRect(0, 0, width, height);
+  for (const star of stars) {
+    const { depth, speed } = star;
+    const scale = Math.exp(-step * speed);
+    star.x *= scale;
+    star.y *= scale;
+    star.remaining -= step;
+    if (star.remaining <= 0) {
+      Object.assign(star, createStar(depth));
+      const edge = Math.random() < 0.5 ? "x" : "y";
+      star[edge] = Math.random() < 0.5 ? -0.5 : 0.5;
+    }
+    const px = Math.round((0.5 + star.x) * width);
+    const py = Math.round((0.5 + star.y) * height);
+    star.glow = Math.max(star.glow * decay, influenceAt(px, py, 60));
+    const fade = Math.min(1, star.remaining);
+    const alpha = fade * (0.28 + depth * 0.72);
+    star.phase += step * star.twinkle;
+    const sparkle = Math.pow(Math.max(0, Math.sin(star.phase)), 16);
+    const hover = star.glow * (0.75 + 0.25 * Math.sin(star.phase * 4));
+    const ambient = star.glyph === "+" || star.glyph === "*" ? sparkle : 0;
+    const flare = Math.max(alpha * ambient, fade * hover);
+    ctx.font = `bold ${Math.round(7 + depth * 11)}px "Courier New", monospace`;
+    ctx.fillStyle = star.color;
+    ctx.globalAlpha = Math.max(alpha * (0.65 + sparkle * 0.35), flare);
+    ctx.fillText(star.glyph, px, py);
+    if (Math.max(ambient, hover) > 0.02) {
+      const ray = Math.round(3 + Math.max(ambient * depth, hover) * 14);
+      ctx.save();
+      ctx.translate(px, py);
+      if (star.glyph === "*") ctx.rotate(Math.PI / 4);
+      ctx.globalAlpha = flare * 0.7;
+      ctx.fillRect(-ray, 0, ray * 2 + 1, 1);
+      ctx.fillRect(0, -ray, 1, ray * 2 + 1);
+      ctx.shadowColor = star.color;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#e9f2ff";
+      ctx.globalAlpha = flare;
+      ctx.fillRect(-2, -2, 5, 5);
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+};
 
-      const drawGalaxy = (elapsed, influenceAt) => {
-        const step = Math.min(elapsed, 64) / 1000;
-        const decay = Math.exp(-elapsed / 360);
-        ctx.clearRect(0, 0, width, height);
-        for (const star of stars) {
-          const { depth, speed } = star;
-          const scale = Math.exp(-step * speed);
-          star.x *= scale;
-          star.y *= scale;
-          star.remaining -= step;
-          if (star.remaining <= 0) {
-            Object.assign(star, createStar(depth));
-            const edge = Math.random() < 0.5 ? "x" : "y";
-            star[edge] = Math.random() < 0.5 ? -0.5 : 0.5;
-          }
-          const px = Math.round((0.5 + star.x) * width);
-          const py = Math.round((0.5 + star.y) * height);
-          star.glow = Math.max(star.glow * decay, influenceAt(px, py, 60));
-          const fade = Math.min(1, star.remaining);
-          const alpha = fade * (0.28 + depth * 0.72);
-          star.phase += step * star.twinkle;
-          const sparkle = Math.pow(Math.max(0, Math.sin(star.phase)), 16);
-          const hover = star.glow * (0.75 + 0.25 * Math.sin(star.phase * 4));
-          const ambient = star.glyph === "+" || star.glyph === "*" ? sparkle : 0;
-          const flare = Math.max(alpha * ambient, fade * hover);
-          ctx.font = `bold ${Math.round(7 + depth * 11)}px "Courier New", monospace`;
-          ctx.fillStyle = star.color;
-          ctx.globalAlpha = Math.max(alpha * (0.65 + sparkle * 0.35), flare);
-          ctx.fillText(star.glyph, px, py);
-          if (Math.max(ambient, hover) > 0.02) {
-            const ray = Math.round(3 + Math.max(ambient * depth, hover) * 14);
-            ctx.save();
-            ctx.translate(px, py);
-            if (star.glyph === "*") ctx.rotate(Math.PI / 4);
-            ctx.globalAlpha = flare * 0.7;
-            ctx.fillRect(-ray, 0, ray * 2 + 1, 1);
-            ctx.fillRect(0, -ray, 1, ray * 2 + 1);
-            ctx.shadowColor = star.color;
-            ctx.shadowBlur = 8;
-            ctx.fillStyle = "#e9f2ff";
-            ctx.globalAlpha = flare;
-            ctx.fillRect(-2, -2, 5, 5);
-            ctx.restore();
-          }
+const sampleFrame = frame => {
+  sampleCtx.drawImage(source.image,
+    (frame % source.columns) * source.width, Math.floor(frame / source.columns) * source.height,
+    source.width, source.height,
+    0, 0, sample.width, sample.height);
+  return sampleCtx.getImageData(0, 0, sample.width, sample.height).data;
+};
+
+const draw = (now) => {
+  rafId = 0;
+  if (document.hidden) return;
+  const dark = darkMQ.matches;
+  // Media queries can change before their change handler initializes the renderer.
+  if (dark !== renderedDark || motionMQ.matches !== renderedReduced
+    || (!dark && (!source.image?.complete || !source.image.naturalWidth))) {
+    sync();
+    return;
+  }
+  if (now - lastDraw >= 1000 / 30) {
+    const elapsed = Number.isFinite(lastDraw) ? now - lastDraw : 0;
+    lastDraw = now;
+    const follow = 1 - Math.exp(-elapsed / 90);
+    const fromX = pointer?.followX ?? 0;
+    const fromY = pointer?.followY ?? 0;
+    const dx = pointer ? (pointer.x - fromX) * follow : 0;
+    const dy = pointer ? (pointer.y - fromY) * follow : 0;
+    const distance = dx * dx + dy * dy;
+    if (pointer) {
+      pointer.followX += dx;
+      pointer.followY += dy;
+    }
+    // Sample the whole stroke so fast moves leave an unbroken wake.
+    const influenceAt = (px, py, radius) => {
+      if (!pointer) return 0;
+      const projection = (px - fromX) * dx + (py - fromY) * dy;
+      const along = distance ? Math.min(1, Math.max(0, projection / distance)) : 0;
+      const offsetX = px - fromX - along * dx;
+      const offsetY = py - fromY - along * dy;
+      return Math.exp(-(offsetX * offsetX + offsetY * offsetY) / (radius * radius));
+    };
+    if (dark) {
+      drawGalaxy(elapsed, influenceAt);
+      if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
+      return;
+    }
+    const decay = Math.exp(-elapsed / 650);
+    const length = Math.sqrt(distance);
+    const strength = Math.min(1, length / 20);
+    // Slow the source and interpolate its frames so symbols form moving color fields.
+    const position = motionMQ.matches ? 0 : ((now - start) * source.fps * 0.35 / 1000) % source.frames;
+    const frame = Math.floor(position);
+    const mix = position - frame;
+    const current = sampleFrame(frame);
+    const next = sampleFrame((frame + 1) % source.frames);
+    const channel = i => current[i] + (next[i] - current[i]) * mix;
+    const luminance = (r, g, b) => r * 0.2126 + g * 0.7152 + b * 0.0722;
+    let darkest = 255;
+    let brightest = 0;
+    for (let i = 0; i < current.length; i += 4) {
+      const value = luminance(channel(i), channel(i + 1), channel(i + 2));
+      darkest = Math.min(darkest, value);
+      brightest = Math.max(brightest, value);
+    }
+    const range = Math.max(24, brightest - darkest);
+    ctx.clearRect(0, 0, width, height);
+    for (let y = 0; y < sample.height; y++) {
+      for (let x = 0; x < sample.width; x++) {
+        const i = (y * sample.width + x) * 4;
+        const w = (y * sample.width + x) * 3;
+        let px = x * cellWidth + cellWidth / 2;
+        let py = y * cellHeight + cellHeight / 2;
+        for (let c = 0; c < 3; c++) wake[w + c] *= decay;
+        if (distance > 0.01) {
+          const influence = influenceAt(px, py, 100) * strength;
+          // Blend crossing directions instead of abruptly replacing a neighboring stroke.
+          const blend = 1 - Math.exp(-influence * elapsed / 90);
+          wake[w] += (dx / length * influence * 18 - wake[w]) * blend;
+          wake[w + 1] += (dy / length * influence * 18 - wake[w + 1]) * blend;
+          wake[w + 2] = Math.max(wake[w + 2], influence);
         }
-        ctx.globalAlpha = 1;
-      };
-
-      const sampleFrame = (source, frame) => {
-        sampleCtx.clearRect(0, 0, sample.width, sample.height);
-        sampleCtx.drawImage(source.image,
-          (frame % source.columns) * source.width, Math.floor(frame / source.columns) * source.height,
-          source.width, source.height,
-          0, 0, sample.width, sample.height);
-        return sampleCtx.getImageData(0, 0, sample.width, sample.height).data;
-      };
-
-      const draw = (now) => {
-        rafId = 0;
-        if (document.hidden) return;
-        const dark = darkMQ.matches;
-        // Media queries can change before their change handler initializes the renderer.
-        if (dark !== renderedDark || motionMQ.matches !== renderedReduced
-          || (!dark && (!source.image?.complete || !source.image.naturalWidth))) {
-          sync();
-          return;
+        const energy = wake[w + 2];
+        px += wake[w];
+        py += wake[w + 1];
+        const r = channel(i);
+        const g = channel(i + 1);
+        const b = channel(i + 2);
+        const density = (brightest - luminance(r, g, b)) / range;
+        ctx.fillStyle = `rgb(${r * 0.5 - energy * 35}, ${g * 0.38 - energy * 25}, ${b * 0.6})`;
+        const intensity = Math.min(1, density + energy * 0.4);
+        const level = intensity * (glyphs.length - 1);
+        const index = Math.floor(level);
+        const fade = level - index;
+        const alpha = 0.3 + intensity * 0.7;
+        ctx.globalAlpha = (1 - fade) * alpha;
+        ctx.fillText(glyphs[index], px, py);
+        if (index + 1 < glyphs.length) {
+          ctx.globalAlpha = fade * alpha;
+          ctx.fillText(glyphs[index + 1], px, py);
         }
-        if (now - lastDraw >= 1000 / 30) {
-          const elapsed = Number.isFinite(lastDraw) ? now - lastDraw : 0;
-          lastDraw = now;
-          const follow = 1 - Math.exp(-elapsed / 90);
-          const fromX = pointer?.followX ?? 0;
-          const fromY = pointer?.followY ?? 0;
-          const dx = pointer ? (pointer.x - fromX) * follow : 0;
-          const dy = pointer ? (pointer.y - fromY) * follow : 0;
-          const distance = dx * dx + dy * dy;
-          if (pointer) {
-            pointer.followX += dx;
-            pointer.followY += dy;
-          }
-          // Sample the whole stroke so fast moves leave an unbroken wake.
-          const influenceAt = (px, py, radius) => {
-            if (!pointer) return 0;
-            const projection = (px - fromX) * dx + (py - fromY) * dy;
-            const along = distance ? Math.min(1, Math.max(0, projection / distance)) : 0;
-            const offsetX = px - fromX - along * dx;
-            const offsetY = py - fromY - along * dy;
-            return Math.exp(-(offsetX * offsetX + offsetY * offsetY) / (radius * radius));
-          };
-          if (dark) {
-            drawGalaxy(elapsed, influenceAt);
-            if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
-            return;
-          }
-          const decay = Math.exp(-elapsed / 650);
-          const length = Math.sqrt(distance);
-          const strength = Math.min(1, length / 20);
-          // Slow the source and interpolate its frames so symbols form moving color fields.
-          const position = motionMQ.matches ? 0 : ((now - start) * source.fps * 0.35 / 1000) % source.frames;
-          const frame = Math.floor(position);
-          const mix = position - frame;
-          const current = sampleFrame(source, frame);
-          const next = sampleFrame(source, (frame + 1) % source.frames);
-          let darkest = 255;
-          let brightest = 0;
-          for (let i = 0; i < current.length; i += 4) {
-            const luminance = (current[i] + (next[i] - current[i]) * mix) * 0.2126
-              + (current[i + 1] + (next[i + 1] - current[i + 1]) * mix) * 0.7152
-              + (current[i + 2] + (next[i + 2] - current[i + 2]) * mix) * 0.0722;
-            darkest = Math.min(darkest, luminance);
-            brightest = Math.max(brightest, luminance);
-          }
-          const range = Math.max(24, brightest - darkest);
-          ctx.clearRect(0, 0, width, height);
-          for (let y = 0; y < sample.height; y++) {
-            for (let x = 0; x < sample.width; x++) {
-              const i = (y * sample.width + x) * 4;
-              const w = (y * sample.width + x) * 3;
-              let px = x * cellWidth + cellWidth / 2;
-              let py = y * cellHeight + cellHeight / 2;
-              for (let c = 0; c < 3; c++) wake[w + c] *= decay;
-              if (distance > 0.01) {
-                const influence = influenceAt(px, py, 100) * strength;
-                // Blend crossing directions instead of abruptly replacing a neighboring stroke.
-                const blend = 1 - Math.exp(-influence * elapsed / 90);
-                wake[w] += (dx / length * influence * 18 - wake[w]) * blend;
-                wake[w + 1] += (dy / length * influence * 18 - wake[w + 1]) * blend;
-                wake[w + 2] = Math.max(wake[w + 2], influence);
-              }
-              const energy = wake[w + 2];
-              px += wake[w];
-              py += wake[w + 1];
-              const r = current[i] + (next[i] - current[i]) * mix;
-              const g = current[i + 1] + (next[i + 1] - current[i + 1]) * mix;
-              const b = current[i + 2] + (next[i + 2] - current[i + 2]) * mix;
-              const opacity = (current[i + 3] + (next[i + 3] - current[i + 3]) * mix) / 255;
-              const luminance = r * 0.2126 + g * 0.7152 + b * 0.0722;
-              let intensity = (brightest - luminance) / range;
-              ctx.fillStyle = `rgb(${r * 0.5 - energy * 35}, ${g * 0.38 - energy * 25}, ${b * 0.6})`;
-              intensity = Math.min(1, Math.max(0, intensity) * opacity + energy * 0.4);
-              const level = intensity * (glyphs.length - 1);
-              const index = Math.floor(level);
-              const fade = level - index;
-              const alpha = 0.3 + intensity * 0.7;
-              ctx.globalAlpha = (1 - fade) * alpha;
-              ctx.fillText(glyphs[index], px, py);
-              if (index + 1 < glyphs.length) {
-                ctx.globalAlpha = fade * alpha;
-                ctx.fillText(glyphs[index + 1], px, py);
-              }
-            }
-          }
-          ctx.globalAlpha = 1;
-        }
-        if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
-      };
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (!motionMQ.matches) rafId = requestAnimationFrame(draw);
+};
 
-      const sync = () => {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-        if (document.hidden) return;
-        if (renderedDark !== darkMQ.matches) ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (!darkMQ.matches && !source.image) {
-          source.image = new Image();
-          source.image.onload = sync;
-          source.image.src = document.querySelector('link[as="image"]').href;
-          return;
-        }
-        if (!darkMQ.matches && (!source.image.complete || !source.image.naturalWidth)) return;
-        const bounds = canvas.getBoundingClientRect();
-        const resized = width !== bounds.width || height !== bounds.height;
-        width = bounds.width;
-        height = bounds.height;
-        const dpr = Math.min(devicePixelRatio, 2);
-        canvas.width = Math.ceil(width * dpr);
-        canvas.height = Math.ceil(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.font = 'bold 12px "Courier New", monospace';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        sample.width = Math.ceil(width / cellWidth);
-        sample.height = Math.ceil(height / cellHeight);
-        wake = new Float32Array(sample.width * sample.height * 3);
-        pointer = null;
-        renderedDark = darkMQ.matches;
-        renderedReduced = motionMQ.matches;
-        if (!darkMQ.matches) stars = [];
-        if (darkMQ.matches && (!stars.length || resized)) {
-          stars = Array.from({ length: Math.min(1000, Math.ceil(width * height / 1700)) }, () => createStar());
-        }
-        for (const star of stars) star.glow = 0;
-        start = performance.now();
-        lastDraw = -Infinity;
-        draw(start);
-      };
+const sync = () => {
+  cancelAnimationFrame(rafId);
+  rafId = 0;
+  if (document.hidden) return;
+  if (renderedDark !== darkMQ.matches) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!darkMQ.matches && !source.image) {
+    source.image = new Image();
+    source.image.onload = sync;
+    source.image.src = document.querySelector('link[as="image"]').href;
+    return;
+  }
+  if (!darkMQ.matches && (!source.image.complete || !source.image.naturalWidth)) return;
+  const bounds = canvas.getBoundingClientRect();
+  const resized = width !== bounds.width || height !== bounds.height;
+  width = bounds.width;
+  height = bounds.height;
+  const dpr = Math.min(devicePixelRatio, 2);
+  canvas.width = Math.ceil(width * dpr);
+  canvas.height = Math.ceil(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = 'bold 12px "Courier New", monospace';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  sample.width = Math.ceil(width / cellWidth);
+  sample.height = Math.ceil(height / cellHeight);
+  wake = new Float32Array(sample.width * sample.height * 3);
+  pointer = null;
+  renderedDark = darkMQ.matches;
+  renderedReduced = motionMQ.matches;
+  if (!darkMQ.matches) stars = [];
+  if (darkMQ.matches && (!stars.length || resized)) {
+    stars = Array.from({ length: Math.min(1000, Math.ceil(width * height / 1700)) }, () => createStar());
+  }
+  for (const star of stars) star.glow = 0;
+  start = performance.now();
+  lastDraw = -Infinity;
+  draw(start);
+};
 
-      darkMQ.addEventListener("change", sync);
-      motionMQ.addEventListener("change", sync);
-      window.addEventListener("pointermove", (event) => {
-        if (motionMQ.matches || event.pointerType === "touch") return;
-        const x = event.clientX;
-        const y = event.clientY;
-        if (!pointer) pointer = { x, y, followX: x, followY: y };
-        pointer.x = x;
-        pointer.y = y;
-      }, { passive: true });
-      document.documentElement.addEventListener("pointerleave", () => { pointer = null; });
-      window.addEventListener("blur", () => { pointer = null; });
-      window.addEventListener("resize", sync);
-      document.addEventListener("visibilitychange", sync);
-      sync();
-    </script>
-  </body>
+darkMQ.addEventListener("change", sync);
+motionMQ.addEventListener("change", sync);
+window.addEventListener("pointermove", ({ clientX: x, clientY: y, pointerType }) => {
+  if (motionMQ.matches || pointerType === "touch") return;
+  pointer ??= { followX: x, followY: y };
+  pointer.x = x;
+  pointer.y = y;
+}, { passive: true });
+const forgetPointer = () => { pointer = null; };
+document.documentElement.addEventListener("pointerleave", forgetPointer);
+window.addEventListener("blur", forgetPointer);
+window.addEventListener("resize", sync);
+document.addEventListener("visibilitychange", sync);
+sync();
+</script>
+</body>
 </html>

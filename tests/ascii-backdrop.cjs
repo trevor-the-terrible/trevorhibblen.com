@@ -6,6 +6,9 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true });
   try {
     const page = await browser.newPage({ deviceScaleFactor: 2 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
@@ -45,6 +48,12 @@ const { chromium } = require('playwright');
         await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
         await page.goto('http://ascii.test/');
         await page.evaluate(() => document.fonts.ready);
+        const { root } = await cdp.send('DOM.getDocument');
+        const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'h1, p span' });
+        for (const nodeId of nodeIds) {
+          const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+          assert(fonts.length && fonts.every(font => font.isCustomFont), 'regenerate the font subset to cover every greeting character');
+        }
         assert(await page.locator('link[rel="icon"]').evaluate(async link => {
           const icon = new Image();
           icon.src = link.href;
