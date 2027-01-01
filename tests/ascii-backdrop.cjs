@@ -11,15 +11,18 @@ const { chromium } = require('playwright');
     await page.addInitScript(() => {
       window.renderedGlyphs = new Set();
       window.glyphDisplacement = 0;
+      window.glyphPositions = [];
       const clearRect = CanvasRenderingContext2D.prototype.clearRect;
       CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-        if (this.canvas.isConnected) window.glyphDisplacement = 0;
+        if (this.canvas.isConnected) { window.glyphDisplacement = 0; window.glyphPositions = []; }
         return clearRect.apply(this, args);
       };
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
         window.renderedGlyphs.add(text);
         const [x, y] = args;
+        const previous = window.glyphPositions.at(-1);
+        if (!previous || previous.x !== x || previous.y !== y) window.glyphPositions.push({ x, y });
         const offsetX = Math.abs(x - (Math.round((x - 4.5) / 9) * 9 + 4.5));
         const offsetY = Math.abs(y - (Math.round((y - 7) / 14) * 14 + 7));
         window.glyphDisplacement = Math.max(window.glyphDisplacement, offsetX + offsetY);
@@ -66,6 +69,29 @@ const { chromium } = require('playwright');
     }
     await page.waitForFunction(() => window.glyphDisplacement < 0.15, null, { timeout: 8000 });
     console.log('Mouse wake settles back to the character grid: pass');
+    const spacing = await page.evaluate(() => {
+      cancelAnimationFrame(rafId);
+      let minX = Infinity;
+      let minY = Infinity;
+      const columns = Math.ceil(innerWidth / 9);
+      const time = performance.now();
+      for (let step = 0; step < 96; step++) {
+        const angle = step / 24 * Math.PI * 2 * (step < 48 ? 1 : -1);
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: 195 + Math.cos(angle) * 120, clientY: 420 + Math.sin(angle) * 120, pointerType: 'mouse' }));
+        draw(time + step * 40);
+        cancelAnimationFrame(rafId);
+        const positions = window.glyphPositions;
+        for (let i = 0; i < positions.length; i++) {
+          if (i % columns) minX = Math.min(minX, positions[i].x - positions[i - 1].x);
+          if (i >= columns) minY = Math.min(minY, positions[i].y - positions[i - columns].y);
+        }
+      }
+      return { minX, minY };
+    });
+    await page.screenshot({ path: '/tmp/ascii-circles-dark.png' });
+    await page.evaluate(() => sync());
+    console.log('Repeated circles: minimum character spacing', spacing);
+    assert(spacing.minX >= 7 && spacing.minY >= 12, 'intersecting strokes keep neighboring glyphs apart');
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.waitForFunction(() => rafId === 0);
     const still = await page.locator('canvas').evaluate(canvas => canvas.toDataURL());

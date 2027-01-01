@@ -107,11 +107,11 @@
                 const offsetX = px - fromX - along * dx;
                 const offsetY = py - fromY - along * dy;
                 const influence = Math.exp(-(offsetX * offsetX + offsetY * offsetY) / 10000) * strength;
-                if (influence > wake[w + 2]) {
-                  wake[w] = dx / length * influence * 18;
-                  wake[w + 1] = dy / length * influence * 18;
-                  wake[w + 2] = influence;
-                }
+                // Blend crossing directions instead of abruptly replacing a neighboring stroke.
+                const blend = 1 - Math.exp(-influence * elapsed / 90);
+                wake[w] += (dx / length * influence * 18 - wake[w]) * blend;
+                wake[w + 1] += (dy / length * influence * 18 - wake[w + 1]) * blend;
+                wake[w + 2] = Math.max(wake[w + 2], influence);
               }
               const energy = wake[w + 2];
               px += wake[w];
