@@ -38,6 +38,7 @@ const { chromium } = require('playwright');
         await page.setViewportSize(viewport);
         await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
         await page.goto('http://ascii.test/');
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForFunction(() => window.renderedGlyphs.size > 2);
         await page.waitForTimeout(400);
         const state = await page.evaluate(() => {
@@ -46,7 +47,11 @@ const { chromium } = require('playwright');
           return {
             glyphs: [...window.renderedGlyphs],
             painted: pixels.some((v, i) => i % 4 === 3 && v > 0),
-            foreground: document.querySelectorAll('svg, h1, a, img, p').length,
+            foreground: document.querySelectorAll('svg, a, img').length,
+            fontLoaded: [...document.fonts].some(font => font.family === 'Sk-Modernist' && font.status === 'loaded'),
+            heading: document.querySelector('h1').textContent,
+            introduction: [...document.querySelectorAll('p span')].map(span => span.textContent),
+            aligned: [...document.querySelectorAll('p')].every(p => document.querySelector('h1').getBoundingClientRect().left === p.getBoundingClientRect().left) && getComputedStyle(document.querySelector('main')).textAlign === 'left',
             overflow: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight,
             width: canvas.width,
             before: canvas.toDataURL(),
@@ -54,7 +59,11 @@ const { chromium } = require('playwright');
         });
         assert(state.painted, 'characters are visible');
         assert(state.glyphs.every(glyph => /^[ .,:;=+*%{}]$/.test(glyph)), 'only common JavaScript punctuation');
-        assert.equal(state.foreground, 0, 'no foreground text, images, links, or SVGs');
+        assert.equal(state.foreground, 0, 'no old images, links, or SVGs');
+        assert(state.fontLoaded, 'Sk-Modernist loads from the bundled font');
+        assert.equal(state.heading, 'howdy.');
+        assert.deepEqual(state.introduction, ["i'm trevor.", 'this is where i park my name.']);
+        assert(state.aligned, 'greeting and introduction share a left edge');
         assert(!state.overflow, 'no viewport overflow');
         assert.equal(state.width, viewport.width * 2, 'crisp high-DPI canvas');
         await page.waitForTimeout(300);

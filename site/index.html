@@ -3,13 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trevor Hibblen — ASCII study</title>
+    <title>Trevor Hibblen</title>
     <link rel="icon" href="data:," />
     <style>
+      @font-face {
+        font-family: "Sk-Modernist";
+        src: url("Sk-Modernist-Regular.otf") format("opentype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
       html, body {
         margin: 0;
         overflow: hidden;
         background: #f0ebf6;
+      }
+
+      body {
+        color: #35214f;
+        font-family: "Sk-Modernist", sans-serif;
       }
 
       canvas {
@@ -18,13 +31,59 @@
         height: 100dvh;
       }
 
+      main {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        text-align: left;
+        pointer-events: none;
+      }
+
+      h1, p { margin: 0; }
+
+      h1 {
+        font-size: clamp(2rem, 5.33vw, 4rem);
+        font-weight: 400;
+        line-height: 1.1;
+        animation: arrive 900ms ease-out both;
+      }
+
+      p {
+        max-width: 48ch;
+        font-size: clamp(1.167rem, 2vw, 1.5rem);
+        line-height: 1.7;
+      }
+
+      p span {
+        animation: arrive 900ms ease-out 950ms both;
+      }
+
+      p span + span { animation-delay: 1900ms; }
+
+      @keyframes arrive {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        h1, p span { animation: none; }
+      }
+
       @media (prefers-color-scheme: dark) {
         html, body { background: #17151f; }
+        body { color: #f0ebf6; }
       }
     </style>
   </head>
   <body>
     <canvas aria-hidden="true"></canvas>
+    <main>
+      <h1>howdy.</h1>
+      <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
+    </main>
     <script>
       const canvas = document.querySelector("canvas");
       const ctx = canvas.getContext("2d");
