@@ -244,22 +244,17 @@ const { chromium } = require('playwright');
     assert.deepEqual(errors, [], 'no JavaScript errors, including a missing source image');
     assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor), 'rgb(240, 235, 246)', 'missing image retains theme fallback');
     console.log('Reduced motion, live theme switch, missing-image fallback: pass');
-    const profile = 'https://www.linkedin.com/in/trevor-hibblen-53b9b3a';
-    await page.context().route(profile, route => route.fulfill({ body: 'LinkedIn destination' }));
+    const resume = 'http://ascii.test/resume.html';
     for (const selector of ['h1', 'p span:first-child', 'p span:last-child']) {
-      const [popup] = await Promise.all([page.waitForEvent('popup'), page.locator(selector).click()]);
-      await popup.waitForLoadState();
-      assert.equal(popup.url(), profile, 'each text segment opens the LinkedIn profile');
-      await popup.close();
+      await page.locator(selector).click();
+      assert.equal(page.url(), resume, 'each text segment opens the résumé in the same tab');
+      await page.goto('http://ascii.test/');
     }
-    await page.reload();
     await page.keyboard.press('Tab');
     assert(await page.locator('.greeting').evaluate(link => link === document.activeElement && getComputedStyle(link).outlineStyle !== 'none'), 'link has visible keyboard focus');
-    const [popup] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
-    await popup.waitForLoadState();
-    assert.equal(popup.url(), profile, 'keyboard activation opens LinkedIn');
-    await popup.close();
-    console.log('All greeting text links to LinkedIn; keyboard focus and activation: pass');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(resume, { timeout: 3000 });
+    console.log('Greeting links to résumé, keyboard focus and activation: pass');
   } finally {
     await browser.close();
   }

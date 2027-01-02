@@ -8,7 +8,7 @@ With Bun installed, run `bun dev` from the repository root and open the URL it p
 To use [PDM](https://pdm-project.org/) instead, run `pdm install` once, then `pdm dev` for http://localhost:4321.
 
 ## Résumé
-Open `/resume.html` directly or follow the `>_ resume` link in the corner of the homepage. Only that page loads the résumé. The greeting still opens LinkedIn.
+Open `/resume.html` directly or click the homepage greeting or the `>_ resume` link. The homepage loads no résumé assets.
 
 The desktop header loads only the visible theme’s 190 × 63 ASCII portrait. Inspect the markup with `gzip -dc site/portrait-light.gz` or `gzip -dc site/portrait-dark.gz`. Serve these as static files so the browser can decompress them. Narrow screens skip both downloads. The inline ramen bowl also works without JavaScript and when the portrait fails to load.
 
@@ -37,7 +37,7 @@ avifenc -q 43 -s 0 -y 444 --cicp 1/13/1 -r full /tmp/light-sheet.png site/light.
 ```
 The light-mode ASCII study renders this source animation as colored JavaScript punctuation (`. , : ; = + * % { }`) on a 9x14px monospace grid. Character density follows luminance, adjacent glyphs crossfade, and source frames interpolate at 35% playback speed. The full source frame stretches to fill the viewport; there is no image layer underneath the characters.
 
-The centered greeting uses Space Grotesk at weight 525 for the heading and 400 for the introduction. They share a left edge and nearly the same width. At 440px and below, each introductory sentence gets its own line. Both themes soften the backdrop behind the text. The entire greeting links to Trevor’s LinkedIn profile in a new tab and has a visible keyboard focus outline. “howdy.”, “i'm trevor.”, and “this is where i park my name.” fade in sequentially, each over 900ms, starting at 0ms, 950ms, and 1900ms respectively; reduced motion shows all three immediately.
+The centered greeting uses Space Grotesk at weight 525 for the heading and 400 for the introduction. They share a left edge and nearly the same width. At 440px and below, each introductory sentence gets its own line. Both themes soften the backdrop behind the text. The entire greeting links to the résumé in the same tab and has a visible keyboard focus outline. “howdy.”, “i'm trevor.”, and “this is where i park my name.” fade in sequentially, each over 900ms, starting at 0ms, 950ms, and 1900ms respectively; reduced motion shows all three immediately.
 
 In light mode, mouse movement pulls nearby glyphs in its direction and increases their density and contrast; the wake decays after movement stops. Crossing strokes blend their displacement directions instead of replacing them abruptly, and intensity uses the strongest stroke rather than adding strokes together. Touch-only devices retain the ambient animation, and reduced motion disables the interaction.
 
