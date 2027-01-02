@@ -51,6 +51,22 @@ main {
   outline-offset: 12px;
 }
 
+.resume {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  padding: 0.75rem;
+  color: inherit;
+  background: inherit;
+  font: 1rem monospace;
+  text-decoration: none;
+}
+
+.resume:hover, .resume:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
 .greeting::before {
   content: "";
   position: absolute;
@@ -112,6 +128,7 @@ p span + span { animation-delay: 1900ms; }
     <p><span>i'm trevor.</span> <span>this is where i park my name.</span></p>
   </a>
 </main>
+<a class="resume" href="resume.html"><span aria-hidden="true">&gt;_ </span>resume</a>
 <script>
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");

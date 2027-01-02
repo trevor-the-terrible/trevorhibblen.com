@@ -1,6 +1,6 @@
 {
   "private": true,
   "scripts": {
-    "dev": "bun site/index.html"
+    "dev": "bun --hot dev.js"
   }
 }

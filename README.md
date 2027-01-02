@@ -1,14 +1,25 @@
 # trevorhibblen.com
 
-A single static page. Everything served lives in `site/`; there is no build step.
+Two static pages. Everything served lives in `site/`. There is no build step.
 
 ## Run locally
-With Bun installed, run `bun run dev` from the repository root and open http://localhost:3000. The browser refreshes when you save changes. No package installation is needed.
+With Bun installed, run `bun dev` from the repository root and open the URL it prints (http://127.0.0.1:3000 by default). The browser refreshes when you save changes. No package installation is needed.
 
 To use [PDM](https://pdm-project.org/) instead, run `pdm install` once, then `pdm dev` for http://localhost:4321.
 
+## Résumé
+Open `/resume.html` directly or follow the `>_ resume` link in the corner of the homepage. Only that page loads the résumé. The greeting still opens LinkedIn.
+
+The desktop header loads only the visible theme’s 190 × 63 ASCII portrait. Inspect the markup with `gzip -dc site/portrait-light.gz` or `gzip -dc site/portrait-dark.gz`. Serve these as static files so the browser can decompress them. Narrow screens skip both downloads. The inline ramen bowl also works without JavaScript and when the portrait fails to load.
+
+Select an employer to read about a role. Select a skill to see where else Trevor used it, then an employer to return to that role. Press `1` for experience, `2` for skills, `↑` or `↓` to navigate, and `/` to filter by skill or employer. `Esc` clears the filter or returns to the last role.
+
+Edit the articles in [site/resume.html](site/resume.html) to update the résumé. The page builds the skill index from the comma-separated technologies and techniques in each role. Duration counts each calendar month in those roles once, including the start and end months. A role with no end date runs through the current month. Printing or disabling JavaScript shows all roles together.
+
+Run `node tests/resume.cjs` with the same Playwright and Chromium setup as the [backdrop check](#check-the-ascii-backdrop).
+
 ## Size budget
-Run `python3 tests/site-budget.py` to check that every file in `site/` totals less than 70,000 bytes before HTTP compression. Deployment runs this check before uploading. This counts the light animation, font, and procedural dark renderer; dark mode needs no image or video download.
+Run `python3 tests/site-budget.py` to check that every file in `site/` totals less than 70,000 bytes before HTTP compression. Deployment runs this check before uploading. This counts both pages, the light animation, font, and procedural dark renderer. Dark mode needs no image or video download.
 
 The variable Space Grotesk font contains the greeting plus Q and T. Keeping those two extra letters preserved the apostrophe’s rendering in desktop and 4K Chromium screenshots. The [font license](site/SpaceGrotesk-OFL.txt) ships alongside it.
 

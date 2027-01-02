@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trevor Hibblen — Résumé</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #f4f1fa;
+  --ink: #26203d;
+  --text: #403b58;
+  --muted: #65617e;
+  --line: #b8b3cc;
+  --mint: #006861;
+  --link: #6040ae;
+  --selection: #f7e2d5;
+  --wash: #e9e5f3;
+  --sun: #a6421f;
+  --violet: #696299;
+  --slate: #4e6086;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0d111c;
+    --ink: #f2f4ff;
+    --text: #cbd3e8;
+    --muted: #99a6c2;
+    --line: #404b66;
+    --mint: #79e6cc;
+    --link: #bca8ff;
+    --selection: #392620;
+    --wash: #1b2234;
+    --sun: #f5a37e;
+    --violet: #8387cb;
+    --slate: #7384b8;
+  }
+  #portrait-light { display: none; }
+}
+@media (prefers-color-scheme: light) { #portrait-dark { display: none; } }
+
+* { box-sizing: border-box; }
+[hidden] { display: none; }
+
+body {
+  width: min(71rem, 93%);
+  margin: auto;
+  padding-block: clamp(1rem, 12vh - 4.75rem, 4rem);
+  font: 1rem/1.55 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-variant-ligatures: none;
+  background: var(--paper);
+  color: var(--text);
+}
+
+h1, h2, h3, p, ul, dl, dd, pre { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button {
+  background: none;
+  padding: 0;
+  border: 0;
+  min-height: 24px;
+  text-align: inherit;
+  cursor: pointer;
+}
+a { color: inherit; text-decoration: none; }
+a:hover, dd button:hover, td button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+::selection { color: var(--paper); background: var(--link); }
+
+nav, footer, .banner, .path, .menu button, .meta, .filter {
+  display: flex;
+  align-items: center;
+}
+
+nav, footer, .meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+nav { gap: 1.75rem; }
+
+.path { margin-right: auto; color: var(--text); }
+.path b { font-size: 1.15rem; color: var(--sun); margin-right: 0.7rem; }
+nav a:hover { color: var(--sun); }
+.banner { padding-block: 0.85rem 1.35rem; }
+h1 {
+  color: var(--ink);
+  font-size: clamp(2rem, 4.15vw, 3.5rem);
+  letter-spacing: -0.065em;
+  line-height: 1.25;
+  margin-left: -0.035em;
+}
+h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.46em;
+  height: 0.13em;
+  margin-left: 0.12em;
+  background: var(--sun);
+}
+.banner p { margin-top: 0.4rem; }
+.banner p span { color: var(--muted); }
+.banner p span::before { content: " / "; color: var(--violet); }
+
+.scene {
+  margin-left: auto;
+  color: var(--violet);
+  font: bold min(1.4vw, 0.7rem)/1 "Liberation Mono", Consolas, Menlo, monospace;
+  user-select: none;
+}
+.scene b { color: var(--link); }
+.scene i { color: var(--sun); font-style: normal; }
+.scene em, .ramen .steam { color: var(--slate); font-style: normal; }
+.mint { color: var(--mint); }
+.portrait {
+  font-size: clamp(3.41px, min(0.44vh, 0.48vw), 4.54px);
+  line-height: 0.88;
+  width: 190ch;
+  height: 63lh;
+}
+.portrait > span { display: block; height: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .steam { display: inline-block; animation: rise 3s ease-in-out 0.4s; }
+  .steam.second { animation-delay: 1.2s; }
+}
+@keyframes rise {
+  45% { transform: translate(0.25em, -0.75em); opacity: 0; }
+  46% { transform: translate(-0.1em, 0.2em); opacity: 0; }
+}
+
+main { display: grid; gap: 1.6rem; }
+.menu:not([hidden]) { display: grid; }
+.menu { gap: 1.25rem; }
+.pane {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+h2 {
+  width: fit-content;
+  margin: -0.85em 0 0 1rem;
+  padding-inline: 0.55rem;
+  font-size: 1rem;
+  color: var(--sun);
+  background: var(--paper);
+}
+.menu section {
+  display: grid;
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
+  padding: 0 0.65rem 0.65rem;
+}
+.menu h2 { margin: -0.85em 0 0.55rem 0.35rem; }
+kbd {
+  font-family: inherit;
+  font-size: 0.85em;
+  color: var(--ink);
+  background: var(--wash);
+  padding: 0.12em 0.45em;
+  border-radius: 0.2em;
+}
+.menu h2 kbd { margin-right: 0.6rem; }
+.menu section:has([aria-current]) { border-color: var(--sun); }
+.choice {
+  width: 100%;
+  min-height: clamp(2.65rem, 5.5vh, 3.3rem);
+  padding: 0.4rem 0.85rem 0.4rem 0.55rem;
+  font-size: 0.95rem;
+}
+.choice::before { content: ""; width: 1.5em; }
+.menu small { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+.choice:hover, tbody tr:hover { background: var(--wash); }
+.choice[aria-current] { background: var(--selection); color: var(--sun); font-weight: bold; }
+.choice[aria-current]::before { content: "❯" / ""; }
+.choice[aria-current] small { color: inherit; font-weight: normal; }
+
+article, #skills { padding: 0 clamp(1.4rem, 2.5vw, 2.2rem) 1.55rem; }
+article h2, #skills h2 { margin-left: -0.55rem; }
+h3 {
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-top: 1.2rem;
+  line-height: 1.3;
+}
+.meta { flex-wrap: wrap; margin-top: 0.4rem; gap: 0.2rem 1.5rem; }
+ul { padding-left: 1.55rem; margin-block: 1.35rem; }
+li::marker { content: "▸  "; color: var(--sun); }
+li + li { margin-top: 0.65rem; }
+strong { color: var(--ink); }
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.9rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+dt { color: var(--muted); }
+dd { color: var(--link); }
+dd:has(button) { display: flex; flex-wrap: wrap; column-gap: 0.65em; }
+dd button:not(:last-child)::after { content: "," / ""; color: var(--muted); }
+
+#skills:not([hidden]) { display: flex; flex-direction: column; }
+.filter { gap: 0.8rem; color: var(--muted); margin-block: 1.2rem; }
+input {
+  width: 0;
+  flex: 1;
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+input::placeholder { color: var(--muted); opacity: 1; }
+.results { flex: 1 1 0; overflow: auto; scrollbar-color: var(--line) transparent; }
+table { width: 100%; text-align: left; border-spacing: 0; font-size: 0.9rem; }
+th { position: sticky; top: 0; color: var(--muted); background: var(--paper); font-weight: normal; }
+th, td { padding: 0.55rem 0.55rem 0.55rem 0; border-bottom: 1px solid var(--line); }
+td:first-child { width: 34%; color: var(--ink); }
+th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+td button { color: var(--link); margin-right: 1em; scroll-margin-top: 3rem; }
+tbody tr:focus-within { background: var(--selection); }
+#empty { color: var(--muted); padding: 1.5rem 0; }
+footer { margin-top: 1rem; flex-wrap: wrap; gap: 0.7rem 1.6rem; }
+footer button:hover { color: var(--ink); }
+
+@media screen and (width > 55rem) {
+  .portrait:not([hidden]) + .ramen { display: none; }
+  main:has(.menu:not([hidden])) { grid-template-columns: minmax(19.5rem, 31%) 1fr; gap: 1.25rem; }
+  /* Share the tallest role's grid cell so the menu stays put during navigation. */
+  .menu:not([hidden]) ~ .pane { grid-area: 1 / 2; }
+  article[hidden] { display: block; visibility: hidden; }
+}
+@media (max-height: 51rem) and (min-width: 55rem) {
+  body { font-size: 0.95rem; line-height: 1.48; }
+  article, #skills { padding: 0 1.25rem 1rem; }
+  h3 { margin-top: 0.8rem; }
+  ul { margin-block: 1rem; }
+  li + li { margin-top: 0.5rem; }
+  dl { padding-top: 1rem; }
+}
+@media (max-width: 66rem) {
+  body { font-size: 0.95rem; }
+  dl { column-gap: 1rem; }
+}
+@media (40rem < width <= 66rem) {
+  .banner p span { display: block; }
+  .banner p span::before { content: none; }
+}
+@media (max-width: 55rem) {
+  .menu { grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  .menu small, .portrait { display: none; }
+  .results { flex: auto; max-height: 60dvh; }
+  footer { font-size: 0.8rem; }
+}
+@media (max-width: 40rem) {
+  body { width: 94%; padding-block: 1rem; }
+  nav { gap: 1rem; font-size: 0.8rem; }
+  .path b { margin-right: 0.35rem; }
+  h1 { font-size: clamp(1.85rem, 8vw, 2.3rem); }
+  .banner { flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 1.2rem; }
+  .banner p { font-size: min(3.8vw, 0.9rem); }
+  .ramen { margin-inline: auto; font-size: min(2.3vw, 0.65rem); }
+  .menu { grid-template-columns: 1.18fr 1fr; gap: 0.55rem; }
+  .menu section { padding: 0 0.25rem 0.25rem; }
+  .menu h2 { margin-left: 0.2rem; }
+  .menu kbd, .filter kbd, footer { display: none; }
+  .choice { padding: 0.45rem 0.25rem; min-height: 2.5rem; font-size: clamp(0.8rem, 3.55vw, 0.95rem); }
+  .choice::before { width: 1.2em; }
+  article, #skills { padding: 0 1rem 1rem; }
+  h3 { margin-top: 0.8rem; }
+  .meta { font-size: 0.82rem; }
+  ul { margin-block: 1rem; padding-left: 1.15rem; }
+  dl { display: block; padding-top: 0.75rem; }
+  dd + dt { margin-top: 0.65rem; }
+  dd button, td button { padding-block: 0.2rem; }
+  input { font-size: 1rem; }
+  table { font-size: 0.83rem; }
+  td { overflow-wrap: anywhere; }
+  td:first-child { width: 38%; padding-right: 0.3rem; }
+  td:nth-child(2) { padding-right: 0.3rem; }
+  td button { display: block; margin-right: 0; }
+  td:last-child { width: 8ch; white-space: normal; text-wrap: balance; }
+}
+@media (max-width: 23rem) {
+  .path b { display: none; }
+  nav { gap: 0.7rem; }
+  .menu { grid-template-columns: 1.3fr 1fr; }
+  .choice { padding-inline: 0; }
+}
+@media print {
+  :root { color-scheme: light; --ink: black; --text: black; --muted: #333; --paper: white; --sun: black; --link: black; }
+  body { width: 100%; padding: 0; font: 10.5pt/1.35 sans-serif; }
+  nav, .scene, .menu:not([hidden]), #skills:not([hidden]), footer, h1::after { display: none; }
+  main { display: block; }
+  .banner { padding: 0; }
+  article, article[hidden] { display: block; break-inside: avoid; margin-top: 1rem; padding: 0; border: 0; }
+  article h2, h3 { display: inline; padding: 0; margin: 0; font-size: 13pt; letter-spacing: normal; }
+  h3::before { content: " / "; }
+  .meta { margin-top: 0.15rem; }
+  ul { margin-block: 0.55rem; }
+  li + li { margin-top: 0.25rem; }
+  dl { font-size: 9.5pt; gap: 0.1rem 1rem; padding-top: 0.4rem; }
+  dd button { min-height: 0; padding: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Site">
+    <span class="path"><b aria-hidden="true">&gt;_</b>~/resume</span>
+    <a href="./">home</a>
+    <a href="https://github.com/trevor-the-terrible">github ↗</a>
+    <a href="https://www.linkedin.com/in/trevor-hibblen-53b9b3a">linkedin ↗</a>
+  </nav>
+  <div class="banner">
+    <div>
+      <h1>Trevor Hibblen</h1>
+      <p>Full-stack engineer<span>Portland, Oregon</span></p>
+    </div>
+    <pre class="scene portrait" aria-hidden="true" hidden><span id="portrait-light"></span><span id="portrait-dark"></span></pre>
+    <pre class="scene ramen" aria-hidden="true">
+                  <b>+</b>                   <i>____.==.</i>
+                               <i>____.=='   ____.=='</i>
+          <span class="steam">)</span>       <i>====</i><strong>.-.-.-.</strong><i>=='   ____.=='</i>
+    <em>.</em>    <span class="steam">(</span>        <i>====</i><strong>| | | |</strong><i>.===='</i>
+          <span class="steam">)</span>           <strong>| | | |</strong>          <span class="steam second">)</span>
+         <span class="steam">(</span>   <span class="mint">.###.</span>    <strong>| '-' |</strong>         <span class="steam second">(</span>
+             <span class="mint">\####\</span>   <strong>| .-. |    .--.</strong>  <span class="steam second">)</span>      <em>+</em>
+          <b>.---</b><span class="mint">\####\</span><b>--</b><strong>| | | |</strong><b>---</b><strong>/</strong> <i>__</i> <strong>\</strong><b>--.</b>
+       <b>.-'</b> <i>~~~</i> <span class="mint">\####\</span> <strong>| | | |</strong> <i>~</i><strong>|</strong> <i>(@@)</i> <strong>|</strong><i>~</i> <b>'-.</b>
+   <b>+  (</b>  <span class="mint">. o</span> <i>~~~</i><span class="mint">'----'</span><strong>'-' | |</strong><i>~~</i> <strong>\</strong> <i>''</i> <strong>/</strong> <i>~~</i>  <b>)</b>
+       <b>'.</b>  <i>~~~~~</i> <span class="mint">. o</span> <i>~~~~~</i> <strong>'-'</strong> <i>~~~</i><strong>'--'</strong><i>~~</i>  <b>.'</b>
+        <b>|'-.___</b><i>~~~~~~~~~~~~~~~~~~~</i><b>___.-'|</b>
+         \:::  <b>'-----------------'</b>   ::/
+          '.::.    <b>-</b>    <i>&gt;_</i>   <b>-</b>    .::.'
+            '-.__               __.-'
+   <em>-------  --</em>   '-._________.-'   <em>--  -------</em>
+            <em>....   ----------      ....</em></pre>
+  </div>
+</header>
+<main>
+  <div class="menu" hidden>
+    <section class="pane" id="experience">
+      <h2><button aria-keyshortcuts="1"><kbd>1</kbd>Experience</button></h2>
+    </section>
+    <section class="pane" id="categories">
+      <h2><button aria-keyshortcuts="2"><kbd>2</kbd>Skills</button></h2>
+    </section>
+  </div>
+  <article class="pane">
+    <h2>Firmapp</h2>
+    <h3>Director of Engineering</h3>
+    <p class="meta"><span><time datetime="2026-09">Sep 2026</time> – Present</span><span>Portland, OR · Remote</span></p>
+    <ul>
+      <li>Cut build times by <strong>~80%</strong> locally and <strong>~30%</strong> for CI and releases.</li>
+      <li>Added a regression suite, smoke tests and routine security scans to a five-year-old TypeScript and Vue app.</li>
+      <li>Set up Git worktrees and Tailscale so coding agents can build and test in parallel across servers. Wrote shared workflows to keep their changes consistent.</li>
+      <li>Work with design and product to address client feedback.</li>
+    </ul>
+    <dl>
+      <dt>Technologies</dt>
+      <dd>TypeScript, Vue 3, Node.js, PostgreSQL, AWS, Playwright, Git, Tailscale, MCP, Claude Code, Codex</dd>
+      <dt>Techniques</dt>
+      <dd>Build optimization, Regression testing, Smoke testing, Security scanning, Feature flags</dd>
+    </dl>
+  </article>
+  <article class="pane">
+    <h2>Titus</h2>
+    <h3>Senior Full Stack Engineer</h3>
+    <p class="meta"><span><time datetime="2026-01">Jan 2026</time> – <time datetime="2026-08">Aug 2026</time></span><span>Portland, OR · Remote</span></p>
+    <ul>
+      <li>Built the proposal editor for a real estate payments platform. Wrote custom Lexical nodes and plugins and preserved undo history when users closed and reopened a section.</li>
+      <li>Developed payments and lending reports. Helped sync invoices and refunds with QuickBooks using change data capture.</li>
+      <li>Created a feature flag and experiment library. Shipped the builder in small releases with feedback from design and product.</li>
+    </ul>
+    <dl>
+      <dt>Technologies</dt>
+      <dd>TypeScript, React, Next.js, Node.js, tRPC, PostgreSQL, Drizzle, Lexical, Google Cloud Pub/Sub, QuickBooks, Statsig, Claude Code, Codex</dd>
+      <dt>Techniques</dt>
+      <dd>Change data capture, Feature flags, A/B testing</dd>
+    </dl>
+  </article>
+  <article class="pane">
+    <h2>KPA</h2>
+    <h3>Staff Software Engineer</h3>
+    <p class="meta"><span><time datetime="2017-03">Mar 2017</time> – <time datetime="2025-11">Nov 2025</time></span><span>Portland, OR · Hybrid</span></p>
+    <ul>
+      <li>Joined iScout as its second developer. Built web and mobile tools for safety teams, including workflows, safety data sheets and self-service SSO.</li>
+      <li>Tuned queries and schemas for customers with <strong>100,000+</strong> employees. Migrated databases and web services without downtime.</li>
+      <li>Managed the team after KPA acquired iScout, then returned to development and coaching engineers.</li>
+    </ul>
+    <dl>
+      <dt>Technologies</dt>
+      <dd>JavaScript, TypeScript, Node.js, Express, Vue 3, React, PostgreSQL, Drizzle, MongoDB, Redis, RabbitMQ, Heroku, AWS, Objective-C, Java</dd>
+      <dt>Techniques</dt>
+      <dd>Database design, Query optimization, Zero-downtime migrations, End-to-end testing, Mentoring</dd>
+    </dl>
+  </article>
+  <article class="pane">
+    <h2>US Fleet Tracking</h2>
+    <h3>Software Developer</h3>
+    <p class="meta"><span><time datetime="2016-01">Jan 2016</time> – <time datetime="2017-03">Mar 2017</time></span><span>Edmond, OK</span></p>
+    <ul>
+      <li>Moved C# services to Node.js and added tests while maintaining the existing WinForms and Web API applications.</li>
+      <li>Resolved a persistent load performance problem in the fleet tracking platform.</li>
+      <li>Automated deployment and recovery for services behind customer applications and internal admin tools.</li>
+    </ul>
+    <dl>
+      <dt>Technologies</dt>
+      <dd>C#, .NET Web API, WinForms, JavaScript, Node.js, Express, AngularJS, MySQL, Redis, ZeroMQ</dd>
+      <dt>Techniques</dt>
+      <dd>Performance tuning, Service migration, Deployment automation</dd>
+    </dl>
+  </article>
+  <article class="pane">
+    <h2>MTM Recognition</h2>
+    <h3>Software Developer</h3>
+    <p class="meta"><span><time datetime="2008-02">Feb 2008</time> – <time datetime="2016-01">Jan 2016</time></span><span>Oklahoma City, OK</span></p>
+    <ul>
+      <li>Started on Service Awards, then built a program builder and a digital asset management platform.</li>
+      <li>Designed AWS infrastructure and wrote tools to deploy and scale applications. Led the move from .NET to Node.js while supporting Classic ASP and ASP.NET.</li>
+      <li>Managed a team of <strong>ten web developers</strong>, mentored junior engineers and reviewed pull requests across most of the codebase.</li>
+    </ul>
+    <dl>
+      <dt>Technologies</dt>
+      <dd>C#, ASP.NET, JavaScript, Node.js, Express, AngularJS, jQuery, SQL Server, MongoDB, AWS</dd>
+      <dt>Techniques</dt>
+      <dd>Service migration, Deployment automation, Code review, Mentoring</dd>
+    </dl>
+  </article>
+  <section class="pane" id="skills" hidden>
+    <h2></h2>
+    <div class="filter">
+      <kbd>/</kbd>
+      <input type="search" placeholder="Skill or employer" aria-label="Filter by skill or employer" aria-keyshortcuts="/" />
+      <output aria-label="Matching skills"></output>
+    </div>
+    <div class="results">
+      <table>
+        <thead><tr><th>Skill</th><th>Used at</th><th title="Total time in the listed roles, counting shared months once">Duration</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" hidden>No matches. Try another skill or employer.</p>
+    </div>
+  </section>
+</main>
+<footer hidden>
+  <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+  <button id="find"><kbd>/</kbd> Find a skill</button>
+  <button id="back" aria-keyshortcuts="Escape"><kbd>Esc</kbd> <span></span></button>
+</footer>
+<script>
+const menu = document.querySelector(".menu");
+const experience = document.querySelector("#experience");
+const categories = document.querySelector("#categories");
+const skills = document.querySelector("#skills");
+const search = skills.querySelector("input");
+const back = document.querySelector("#back");
+const find = document.querySelector("#find");
+const index = new Map();
+const groups = new Map();
+const table = skills.querySelector("tbody");
+const choices = [];
+let current;
+let lastJob;
+
+function button(parent, label, action) {
+  const control = document.createElement("button");
+  control.textContent = label;
+  control.onclick = action;
+  parent.append(control);
+  return control;
+}
+
+function choice(parent, label, note, pane) {
+  const control = button(parent, label, () => {
+    current?.removeAttribute("aria-current");
+    current = control;
+    control.setAttribute("aria-current", "true");
+    for (const panel of document.querySelectorAll("main > .pane")) panel.hidden = panel !== pane;
+    back.hidden = pane !== skills;
+    if (pane === skills) {
+      skills.querySelector("h2").textContent = label;
+      filter();
+    } else {
+      search.value = "";
+      lastJob = control;
+    }
+  });
+  control.className = "choice";
+  choices.push(control);
+  const detail = document.createElement("small");
+  detail.textContent = note;
+  control.append(detail);
+  return control;
+}
+
+function select(control) {
+  control.click();
+  control.focus();
+}
+
+function monthNumber(time) {
+  const date = time ? new Date(time.dateTime) : new Date();
+  return date.getUTCFullYear() * 12 + date.getUTCMonth();
+}
+
+function duration(months) {
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const parts = [];
+  if (years) parts.push(years + (years === 1 ? " yr" : " yrs"));
+  if (rest) parts.push(rest + (rest === 1 ? " mo" : " mos"));
+  return parts.join(" ");
+}
+
+for (const article of document.querySelectorAll("article")) {
+  const employer = article.querySelector("h2").textContent;
+  const dates = [...article.querySelectorAll("time")];
+  const start = monthNumber(dates[0]);
+  const end = monthNumber(dates[1]);
+  const years = dates.map(time => time.dateTime.slice(0, 4));
+  if (years.length === 1) years.push("now");
+  const job = choice(experience, employer, [...new Set(years)].join("–"), article);
+  for (const list of article.querySelectorAll("dd")) {
+    const category = list.previousElementSibling.textContent;
+    const names = list.textContent.split(", ");
+    list.replaceChildren();
+    for (const name of names) {
+      if (!index.has(name)) {
+        const row = document.createElement("tr");
+        row.insertCell().textContent = name;
+        row.insertCell();
+        index.set(name, { category, row, terms: [name], months: new Set() });
+      }
+      const { row, terms, months } = index.get(name);
+      for (let month = start; month <= end; month++) months.add(month);
+      terms.push(employer);
+      button(row.cells[1], employer, () => select(job));
+      button(list, name, () => {
+        groups.get(category).click();
+        row.querySelector("button").focus();
+      });
+    }
+  }
+}
+
+const all = choice(categories, "All skills", index.size, skills);
+for (const name of [...index.keys()].sort((a, b) => a.localeCompare(b))) {
+  const { row, months } = index.get(name);
+  row.insertCell().textContent = duration(months.size);
+  table.append(row);
+}
+for (const category of new Set([...index.values()].map(skill => skill.category))) {
+  const count = [...index.values()].filter(skill => skill.category === category).length;
+  groups.set(category, choice(categories, category, count, skills));
+}
+
+function filter() {
+  const query = search.value.trim().toLowerCase();
+  let count = 0;
+  for (const { category, row, terms } of index.values()) {
+    const matches = current === all || current === groups.get(category);
+    row.hidden = !matches || !terms.some(term => term.toLowerCase().includes(query));
+    if (!row.hidden) count++;
+  }
+  skills.querySelector("output").textContent = count;
+  skills.querySelector("#empty").hidden = count > 0;
+  skills.querySelector(".results").scrollTop = 0;
+  back.querySelector("span").textContent = search.value ? "Clear filter" : "Back to experience";
+}
+
+search.oninput = filter;
+experience.querySelector("button").onclick = () => select(lastJob);
+categories.querySelector("button").onclick = () => select(all);
+find.onclick = () => {
+  if (skills.hidden) all.click();
+  search.focus();
+  search.select();
+};
+back.onclick = () => {
+  if (!search.value) return select(lastJob);
+  search.value = "";
+  filter();
+  search.focus();
+};
+
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+  if (event.key === "Escape" && !skills.hidden) {
+    event.preventDefault();
+    back.click();
+    return;
+  }
+  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    const step = event.key === "ArrowUp" ? -1 : 1;
+    if (skills.contains(event.target)) {
+      const rows = [...table.querySelectorAll("tr:not([hidden])")];
+      const next = rows.indexOf(event.target.closest("tr")) + step;
+      const row = rows[next];
+      if (row) row.querySelector("button").focus();
+      else search.focus();
+    } else {
+      select(choices[(choices.indexOf(current) + step + choices.length) % choices.length]);
+    }
+  } else if (event.target === search) return;
+  else if (event.key === "/") find.click();
+  else if (event.key === "1") select(lastJob);
+  else if (event.key === "2") select(all);
+  else return;
+  event.preventDefault();
+});
+
+choices[0].click();
+menu.hidden = false;
+document.querySelector("footer").hidden = false;
+
+const portrait = document.querySelector(".portrait");
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) loadPortrait(entry.target);
+});
+async function loadPortrait(layer) {
+  observer.unobserve(layer);
+  try {
+    const response = await fetch(layer.id + ".gz");
+    if (!response.ok) throw new Error(response.statusText);
+    const content = response.body.pipeThrough(new DecompressionStream("gzip"));
+    layer.innerHTML = await new Response(content).text();
+  } catch {
+    portrait.hidden = true;
+  }
+}
+portrait.hidden = false;
+for (const layer of portrait.children) observer.observe(layer);
+</script>
+</body>
+</html>
